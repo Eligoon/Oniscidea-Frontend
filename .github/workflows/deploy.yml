@@ -2,8 +2,8 @@ name: Deploy Frontend to DigitalOcean
 
 on:
   push:
-    branches: [master] # Trigger on direct pushes to the master branch
-  workflow_dispatch: # Allow a manual deployment of master from the Actions tab
+    branches: [main] # Trigger on direct pushes to the main branch
+  workflow_dispatch: # Allow a manual deployment of main from the Actions tab
 
 permissions:
   contents: read
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
