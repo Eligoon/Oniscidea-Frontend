@@ -70,6 +70,7 @@ jobs:
           # Clean up
           rm -f "$ASKPASS_SCRIPT"
 
+      
       - name: Sync files to DigitalOcean Droplet using rsync
         env:
           DO_DROPLET_IP: ${{ secrets.DO_DROPLET_IP }}
@@ -81,4 +82,8 @@ jobs:
 
           # Sync build output to the Droplet using rsync
           ssh -o StrictHostKeyChecking=no "$SSH_USER@$DO_DROPLET_IP" "mkdir -p '$REMOTE_PATH'"
-          rsync -avz --delete -e "ssh -o StrictHostKeyChecking=no" ./dist/ "$SSH_USER@$DO_DROPLET_IP:$REMOTE_PATH"PLET_IP:$REMOTE_PATH"
+
+          rsync -avz --delete \
+            -e "ssh -o StrictHostKeyChecking=no" \
+            ./dist/ "$SSH_USER@$DO_DROPLET_IP:$REMOTE_PATH"
+
