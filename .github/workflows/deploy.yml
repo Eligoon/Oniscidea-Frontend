@@ -37,12 +37,17 @@ jobs:
       - name: Set up SSH agent
         env:
           DO_SSH_KEY: ${{ secrets.DO_SSH_KEY }}
-          SSH_PASSPHRASE: ${{ secrets.DO_SSH_PASSPHRASE }}
+          DO_SSH_PASSPHRASE: ${{ secrets.DO_SSH_PASSPHRASE }}
         run: |
           eval "$(ssh-agent -s)"
 
           ASKPASS_SCRIPT=$(mktemp)
-          printf '#!/bin/sh\nprintf "%%s\\n" "$SSH_PASSPHRASE"\n' > "$ASKPASS_SCRIPT"
+
+          cat > "$ASKPASS_SCRIPT" <<'EOF'
+          #!/bin/sh
+          printf '%s\n' "$DO_SSH_PASSPHRASE"
+          EOF
+
           chmod 700 "$ASKPASS_SCRIPT"
 
           export SSH_ASKPASS="$ASKPASS_SCRIPT"
