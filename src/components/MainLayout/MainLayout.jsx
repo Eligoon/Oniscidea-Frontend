@@ -1,4 +1,4 @@
-import Navbar from "./Navbar.jsx";
+import Navbar from "./NavBar.jsx";
 import MainContent from "../MainContent/MainContent.jsx";
 
 function MainLayout({
