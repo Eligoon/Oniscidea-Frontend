@@ -3,7 +3,7 @@ name: Deploy Frontend to DigitalOcean
 
 on:
   push:
-    branches: [main] # Trigger on direct pushes to the main branch
+    branches: [main] # Trigger on direct pushes to the main branch on github
   workflow_dispatch: # Allow a manual deployment of main from the Actions tab
 
 permissions:
