@@ -1,7 +1,7 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import MainLayout from "./components/MainLayout/MainLayout.jsx";
 import AuthPage from "./components/Authpage/AuthPage.jsx";
+import { getProfiles } from "./api/profileApi.js";
 
 const trainingSessions = [
     {
@@ -42,12 +42,39 @@ const notes = [
 function App() {
     const [user, setUser] = useState(null);
 
-    const [profiles, setProfiles] = useState([
-        { id: 1, name: "Personal" },
-        { id: 2, name: "Professional" }
-    ]);
+    const [profiles, setProfiles] = useState([]);
+    const [activeProfile, setActiveProfile] = useState(null);
 
-    const [activeProfile, setActiveProfile] = useState(profiles[0]);
+    const [loadingProfiles, setLoadingProfiles] = useState(true);
+    const [profileError, setProfileError] = useState("");
+
+    // Fetch profiles when the user logs in
+    useEffect(() => {
+        async function fetchProfiles() {
+            try {
+                setLoadingProfiles(true);
+                setProfileError("");
+
+                const fetchedProfiles = await getProfiles(user.token);
+
+                setProfiles(fetchedProfiles);
+
+                if (fetchedProfiles.length > 0) {
+                    setActiveProfile(fetchedProfiles[0]);
+                } else {
+                    setActiveProfile(null);
+                }
+            } catch (error) {
+                setProfileError(error.message);
+            } finally {
+                setLoadingProfiles(false);
+            }
+        }
+
+        if (user) {
+            fetchProfiles();
+        }
+    }, [user]);
 
     function handleLogin(userData) {
         setUser(userData);
@@ -57,10 +84,23 @@ function App() {
         setUser(null);
         setProfiles([]);
         setActiveProfile(null);
+        setProfileError("");
+        setLoadingProfiles(true);
     }
 
+    // Show login/register page when nobody is logged in
     if (!user) {
         return <AuthPage onLogin={handleLogin} />;
+    }
+
+    // Show loading message while profiles are fetched
+    if (loadingProfiles) {
+        return <p>Loading your profiles...</p>;
+    }
+
+    // Show an error if fetching profiles fails
+    if (profileError) {
+        return <p>Error loading profiles: {profileError}</p>;
     }
 
     return (

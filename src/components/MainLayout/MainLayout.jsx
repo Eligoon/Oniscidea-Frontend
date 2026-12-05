@@ -1,3 +1,4 @@
+
 import Navbar from "./NavBar.jsx";
 import MainContent from "../MainContent/MainContent.jsx";
 
@@ -7,19 +8,23 @@ function MainLayout({
     trainingSessions,
     notes,
     activeProfile,
-    setActiveProfile
+    setActiveProfile,
+    user,
+    onLogout
 }) {
     return (
         <div>
-            <Navbar />
-<MainContent
-    profiles={profiles}
-    setProfiles={setProfiles}
-    trainingSessions={trainingSessions}
-    notes={notes}
-    activeProfile={activeProfile}
-    setActiveProfile={setActiveProfile}
-/>
+            <Navbar onLogout={onLogout} />
+
+            <MainContent
+                profiles={profiles}
+                setProfiles={setProfiles}
+                trainingSessions={trainingSessions}
+                notes={notes}
+                activeProfile={activeProfile}
+                setActiveProfile={setActiveProfile}
+                user={user}
+            />
         </div>
     );
 }

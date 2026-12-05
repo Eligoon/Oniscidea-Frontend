@@ -1,3 +1,4 @@
+
 import Home from "../Home/Home.jsx";
 import Profiles from "../Profiles/Profiles.jsx";
 import Calendar from "../Calendar/Calendar.jsx";
@@ -9,18 +10,20 @@ function MainContent({
     trainingSessions,
     notes,
     activeProfile,
-    setActiveProfile
+    setActiveProfile,
+    user
 }) {
     return (
         <main>
             <Home />
 
             <Profiles
-    profiles={profiles}
-    setProfiles={setProfiles}
-    activeProfile={activeProfile}
-    setActiveProfile={setActiveProfile}
-/>
+                profiles={profiles}
+                setProfiles={setProfiles}
+                activeProfile={activeProfile}
+                setActiveProfile={setActiveProfile}
+                user={user}
+            />
 
             <Calendar
                 trainingSessions={trainingSessions}
