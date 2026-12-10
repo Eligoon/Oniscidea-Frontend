@@ -1,6 +1,21 @@
+
 import { useState, useEffect } from "react";
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+    Navigate
+} from "react-router-dom";
+
 import MainLayout from "./components/MainLayout/MainLayout.jsx";
 import AuthPage from "./components/Authpage/AuthPage.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+
+import Home from "./components/Home/Home.jsx";
+import Profiles from "./components/Profiles/Profiles.jsx";
+import Calendar from "./components/Calendar/Calendar.jsx";
+import Notes from "./components/Notes/Notes.jsx";
+
 import { getProfiles } from "./api/profileApi.js";
 
 const trainingSessions = [
@@ -45,7 +60,7 @@ function App() {
     const [profiles, setProfiles] = useState([]);
     const [activeProfile, setActiveProfile] = useState(null);
 
-    const [loadingProfiles, setLoadingProfiles] = useState(true);
+    const [loadingProfiles, setLoadingProfiles] = useState(false);
     const [profileError, setProfileError] = useState("");
 
     // Fetch profiles when the user logs in
@@ -85,37 +100,91 @@ function App() {
         setProfiles([]);
         setActiveProfile(null);
         setProfileError("");
-        setLoadingProfiles(true);
     }
 
-    // Show login/register page when nobody is logged in
-    if (!user) {
-        return <AuthPage onLogin={handleLogin} />;
-    }
-
-    // Show loading message while profiles are fetched
-    if (loadingProfiles) {
+    if (user && loadingProfiles) {
         return <p>Loading your profiles...</p>;
     }
 
-    // Show an error if fetching profiles fails
-    if (profileError) {
+    if (user && profileError) {
         return <p>Error loading profiles: {profileError}</p>;
     }
 
     return (
-        <div>
-            <MainLayout
-                profiles={profiles}
-                setProfiles={setProfiles}
-                trainingSessions={trainingSessions}
-                notes={notes}
-                activeProfile={activeProfile}
-                setActiveProfile={setActiveProfile}
-                user={user}
-                onLogout={handleLogout}
-            />
-        </div>
+        <BrowserRouter>
+            <Routes>
+                {/* Login and registration */}
+                <Route
+                    path="/"
+                    element={
+                        user
+                            ? <Navigate to="/home" replace />
+                            : <AuthPage onLogin={handleLogin} />
+                    }
+                />
+
+                {/* Protected application pages */}
+                <Route element={<ProtectedRoute user={user} />}>
+                    <Route
+                        element={
+                            <MainLayout
+                                profiles={profiles}
+                                setProfiles={setProfiles}
+                                trainingSessions={trainingSessions}
+                                notes={notes}
+                                activeProfile={activeProfile}
+                                setActiveProfile={setActiveProfile}
+                                user={user}
+                                onLogout={handleLogout}
+                            />
+                        }
+                    >
+                        <Route path="/home" element={<Home />} />
+
+                        <Route
+                            path="/profiles"
+                            element={
+                                <Profiles
+                                    profiles={profiles}
+                                    setProfiles={setProfiles}
+                                    activeProfile={activeProfile}
+                                    setActiveProfile={setActiveProfile}
+                                    user={user}
+                                />
+                            }
+                        />
+
+                        <Route
+                            path="/calendar"
+                            element={
+                                <Calendar
+                                    trainingSessions={trainingSessions}
+                                    activeProfile={activeProfile}
+                                />
+                            }
+                        />
+
+                        <Route
+                            path="/notes"
+                            element={
+                                <Notes
+                                    notes={notes}
+                                    activeProfile={activeProfile}
+                                />
+                            }
+                        />
+                    </Route>
+                </Route>
+
+                {/* Redirect unknown URLs */}
+                <Route
+                    path="*"
+                    element={
+                        <Navigate to={user ? "/home" : "/"} replace />
+                    }
+                />
+            </Routes>
+        </BrowserRouter>
     );
 }
 
