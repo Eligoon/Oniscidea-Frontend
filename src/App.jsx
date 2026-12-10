@@ -11,51 +11,30 @@ import MainLayout from "./components/MainLayout/MainLayout.jsx";
 import AuthPage from "./components/Authpage/AuthPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
+
 import Home from "./components/Home/Home.jsx";
 import Profiles from "./components/Profiles/Profiles.jsx";
 import Calendar from "./components/Calendar/Calendar.jsx";
 import Notes from "./components/Notes/Notes.jsx";
+import TrainingPrograms from "./components/TrainingPrograms/TrainingPrograms.jsx";
 
 import { getProfiles } from "./api/profileApi.js";
+import { getTrainingSessions } from "./api/trainingSessionApi.js";
+import { getCalendars } from "./api/calendarApi.js";
 
-const trainingSessions = [
-    {
-        id: 1,
-        name: "Strength training",
-        date: "2026-12-10",
-        startTime: "10:00",
-        endTime: "11:00",
-        profileId: 1
-    },
-    {
-        id: 2,
-        name: "Running",
-        date: "2026-12-12",
-        startTime: "14:00",
-        endTime: "15:00",
-        profileId: 2
+// Restore the saved user from localStorage
+function getSavedUser() {
+    try {
+        const savedUser = localStorage.getItem("user");
+        return savedUser ? JSON.parse(savedUser) : null;
+    } catch {
+        localStorage.removeItem("user");
+        return null;
     }
-];
-
-const notes = [
-    {
-        id: 1,
-        title: "Training progress",
-        content: "I improved my endurance today.",
-        date: "2026-12-10",
-        profileId: 1
-    },
-    {
-        id: 2,
-        title: "Training goals",
-        content: "I want to improve my strength.",
-        date: "2026-12-12",
-        profileId: 2
-    }
-];
+}
 
 function App() {
-    const [user, setUser] = useState(null);
+    const [user, setUser] = useState(getSavedUser);
 
     const [profiles, setProfiles] = useState([]);
     const [activeProfile, setActiveProfile] = useState(null);
@@ -63,14 +42,26 @@ function App() {
     const [loadingProfiles, setLoadingProfiles] = useState(false);
     const [profileError, setProfileError] = useState("");
 
-    // Fetch profiles when the user logs in
+    const [trainingSessions, setTrainingSessions] = useState([]);
+    const [loadingSessions, setLoadingSessions] = useState(false);
+    const [sessionError, setSessionError] = useState("");
+
+    const [calendars, setCalendars] = useState([]);
+    const [loadingCalendars, setLoadingCalendars] = useState(false);
+    const [calendarError, setCalendarError] = useState("");
+
+    // Fetch profiles when the user logs in or is restored
     useEffect(() => {
+        let cancelled = false;
+
         async function fetchProfiles() {
             try {
                 setLoadingProfiles(true);
                 setProfileError("");
 
                 const fetchedProfiles = await getProfiles(user.token);
+
+                if (cancelled) return;
 
                 setProfiles(fetchedProfiles);
 
@@ -80,32 +71,132 @@ function App() {
                     setActiveProfile(null);
                 }
             } catch (error) {
-                setProfileError(error.message);
+                if (cancelled) return;
+
+                if (error.message === "SESSION_EXPIRED") {
+                    handleLogout();
+                } else {
+                    setProfileError(error.message);
+                }
             } finally {
-                setLoadingProfiles(false);
+                if (!cancelled) {
+                    setLoadingProfiles(false);
+                }
             }
         }
 
         if (user) {
             fetchProfiles();
         }
+
+        return () => {
+            cancelled = true;
+        };
     }, [user]);
 
+    // Fetch training sessions when the user logs in or is restored
+    useEffect(() => {
+        let cancelled = false;
+
+        async function fetchSessions() {
+            try {
+                setLoadingSessions(true);
+                setSessionError("");
+
+                const fetchedSessions = await getTrainingSessions(user.token);
+
+                if (!cancelled) {
+                    setTrainingSessions(fetchedSessions);
+                }
+            } catch (error) {
+                if (!cancelled) {
+                    if (error.message === "SESSION_EXPIRED") {
+                        handleLogout();
+                    } else {
+                        setSessionError(error.message);
+                    }
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoadingSessions(false);
+                }
+            }
+        }
+
+        if (user) {
+            fetchSessions();
+        }
+
+        return () => {
+            cancelled = true;
+        };
+    }, [user]);
+
+    // Fetch calendars when the user logs in or is restored
+    useEffect(() => {
+        let cancelled = false;
+
+        async function fetchCalendars() {
+            try {
+                setLoadingCalendars(true);
+                setCalendarError("");
+
+                const fetchedCalendars = await getCalendars(user.token);
+
+                if (!cancelled) {
+                    setCalendars(fetchedCalendars);
+                }
+            } catch (error) {
+                if (!cancelled) {
+                    if (error.message === "SESSION_EXPIRED") {
+                        handleLogout();
+                    } else {
+                        setCalendarError(error.message);
+                    }
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoadingCalendars(false);
+                }
+            }
+        }
+
+        if (user) {
+            fetchCalendars();
+        }
+
+        return () => {
+            cancelled = true;
+        };
+    }, [user]);
+
+    // Save user after successful login
     function handleLogin(userData) {
+        localStorage.setItem("user", JSON.stringify(userData));
         setUser(userData);
     }
 
+    // Remove saved user when logging out
     function handleLogout() {
+        localStorage.removeItem("user");
+
         setUser(null);
         setProfiles([]);
         setActiveProfile(null);
+        setTrainingSessions([]);
+        setCalendars([]);
+
         setProfileError("");
+        setSessionError("");
+        setCalendarError("");
     }
 
+    // Show loading message while profiles are fetched
     if (user && loadingProfiles) {
         return <p>Loading your profiles...</p>;
     }
 
+    // Show an error if fetching profiles fails
     if (user && profileError) {
         return <p>Error loading profiles: {profileError}</p>;
     }
@@ -131,7 +222,7 @@ function App() {
                                 profiles={profiles}
                                 setProfiles={setProfiles}
                                 trainingSessions={trainingSessions}
-                                notes={notes}
+                                calendars={calendars}
                                 activeProfile={activeProfile}
                                 setActiveProfile={setActiveProfile}
                                 user={user}
@@ -139,7 +230,10 @@ function App() {
                             />
                         }
                     >
-                        <Route path="/home" element={<Home />} />
+                        <Route
+                            path="/home"
+                            element={<Home />}
+                        />
 
                         <Route
                             path="/profiles"
@@ -154,12 +248,20 @@ function App() {
                             }
                         />
 
-                        <Route
+                       <Route
                             path="/calendar"
                             element={
                                 <Calendar
                                     trainingSessions={trainingSessions}
+                                    setTrainingSessions={setTrainingSessions}
+                                    calendars={calendars}
+                                    setCalendars={setCalendars}
                                     activeProfile={activeProfile}
+                                    user={user}
+                                    loadingSessions={loadingSessions}
+                                    sessionError={sessionError}
+                                    loadingCalendars={loadingCalendars}
+                                    calendarError={calendarError}
                                 />
                             }
                         />
@@ -168,8 +270,17 @@ function App() {
                             path="/notes"
                             element={
                                 <Notes
-                                    notes={notes}
                                     activeProfile={activeProfile}
+                                />
+                            }
+                        />
+
+                        <Route
+                            path="/training-programs"
+                            element={
+                                <TrainingPrograms
+                                    activeProfile={activeProfile}
+                                    user={user}
                                 />
                             }
                         />
@@ -180,7 +291,10 @@ function App() {
                 <Route
                     path="*"
                     element={
-                        <Navigate to={user ? "/home" : "/"} replace />
+                        <Navigate
+                            to={user ? "/home" : "/"}
+                            replace
+                        />
                     }
                 />
             </Routes>

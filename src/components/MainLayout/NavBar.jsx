@@ -20,6 +20,12 @@ function Navbar({ onLogout }) {
                 </li>
 
                 <li>
+                    <NavLink to="/training-programs">
+                        Training Programs
+                    </NavLink>
+                </li>
+
+                <li>
                     <NavLink to="/notes">Notes</NavLink>
                 </li>
 

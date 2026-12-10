@@ -1,4 +1,3 @@
-
 const API_URL = import.meta.env.VITE_API_URL;
 
 export async function apiRequest(endpoint, options = {}, token = null) {
@@ -12,13 +11,30 @@ export async function apiRequest(endpoint, options = {}, token = null) {
         }
     });
 
-    if (response.status === 401) {
-        throw new Error("SESSION_EXPIRED");
+   if (!response.ok) {
+    let errorMessage = "Something went wrong. Please try again.";
+
+    try {
+        const errorData = await response.json();
+
+        if (response.status === 409) {
+            errorMessage =
+                errorData.message ||
+                "This item cannot be deleted because it is being used elsewhere.";
+        } else {
+            errorMessage =
+                errorData.message ||
+                errorData.error ||
+                errorMessage;
+        }
+    } catch {
+        // Keep the friendly default message.
     }
 
-    if (!response.ok) {
-        throw new Error("Something went wrong with the request.");
-    }
+    const error = new Error(errorMessage);
+    error.status = response.status;
+    throw error;
+}
 
     if (response.status === 204) {
         return null;
