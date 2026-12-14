@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import {
     BrowserRouter,
@@ -11,22 +10,50 @@ import MainLayout from "./components/MainLayout/MainLayout.jsx";
 import AuthPage from "./components/Authpage/AuthPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
-
 import Home from "./components/Home/Home.jsx";
 import Profiles from "./components/Profiles/Profiles.jsx";
 import Calendar from "./components/Calendar/Calendar.jsx";
 import Notes from "./components/Notes/Notes.jsx";
 import TrainingPrograms from "./components/TrainingPrograms/TrainingPrograms.jsx";
+import TrainingProgramDetails from "./components/TrainingPrograms/TrainingProgramDetails.jsx";
 
 import { getProfiles } from "./api/profileApi.js";
 import { getTrainingSessions } from "./api/trainingSessionApi.js";
 import { getCalendars } from "./api/calendarApi.js";
+import { setUnauthorizedHandler } from "./api/apiRequest.js";
 
 // Restore the saved user from localStorage
 function getSavedUser() {
     try {
         const savedUser = localStorage.getItem("user");
-        return savedUser ? JSON.parse(savedUser) : null;
+
+        if (!savedUser) {
+            return null;
+        }
+
+        const user = JSON.parse(savedUser);
+
+        // Make sure the user has a token
+        if (!user.token) {
+            localStorage.removeItem("user");
+            return null;
+        }
+
+        // Decode the JWT payload
+        const payload = JSON.parse(
+            atob(user.token.split(".")[1])
+        );
+
+        // Check whether the token has expired
+        const currentTime = Date.now() / 1000;
+
+        if (!payload.exp || payload.exp <= currentTime) {
+            localStorage.removeItem("user");
+            return null;
+        }
+
+        return user;
+
     } catch {
         localStorage.removeItem("user");
         return null;
@@ -50,6 +77,36 @@ function App() {
     const [loadingCalendars, setLoadingCalendars] = useState(false);
     const [calendarError, setCalendarError] = useState("");
 
+    // Save user after successful login
+    function handleLogin(userData) {
+        localStorage.setItem("user", JSON.stringify(userData));
+        setUser(userData);
+    }
+
+    // Remove saved user when logging out
+    function handleLogout() {
+        localStorage.removeItem("user");
+
+        setUser(null);
+        setProfiles([]);
+        setActiveProfile(null);
+        setTrainingSessions([]);
+        setCalendars([]);
+
+        setProfileError("");
+        setSessionError("");
+        setCalendarError("");
+    }
+
+    // Register automatic logout when the JWT expires
+    useEffect(() => {
+        setUnauthorizedHandler(handleLogout);
+
+        return () => {
+            setUnauthorizedHandler(null);
+        };
+    }, []);
+
     // Fetch profiles when the user logs in or is restored
     useEffect(() => {
         let cancelled = false;
@@ -70,14 +127,14 @@ function App() {
                 } else {
                     setActiveProfile(null);
                 }
+
             } catch (error) {
                 if (cancelled) return;
 
-                if (error.message === "SESSION_EXPIRED") {
-                    handleLogout();
-                } else {
+                if (error.message !== "SESSION_EXPIRED") {
                     setProfileError(error.message);
                 }
+
             } finally {
                 if (!cancelled) {
                     setLoadingProfiles(false);
@@ -108,14 +165,12 @@ function App() {
                 if (!cancelled) {
                     setTrainingSessions(fetchedSessions);
                 }
+
             } catch (error) {
-                if (!cancelled) {
-                    if (error.message === "SESSION_EXPIRED") {
-                        handleLogout();
-                    } else {
-                        setSessionError(error.message);
-                    }
+                if (!cancelled && error.message !== "SESSION_EXPIRED") {
+                    setSessionError(error.message);
                 }
+
             } finally {
                 if (!cancelled) {
                     setLoadingSessions(false);
@@ -146,14 +201,12 @@ function App() {
                 if (!cancelled) {
                     setCalendars(fetchedCalendars);
                 }
+
             } catch (error) {
-                if (!cancelled) {
-                    if (error.message === "SESSION_EXPIRED") {
-                        handleLogout();
-                    } else {
-                        setCalendarError(error.message);
-                    }
+                if (!cancelled && error.message !== "SESSION_EXPIRED") {
+                    setCalendarError(error.message);
                 }
+
             } finally {
                 if (!cancelled) {
                     setLoadingCalendars(false);
@@ -170,27 +223,6 @@ function App() {
         };
     }, [user]);
 
-    // Save user after successful login
-    function handleLogin(userData) {
-        localStorage.setItem("user", JSON.stringify(userData));
-        setUser(userData);
-    }
-
-    // Remove saved user when logging out
-    function handleLogout() {
-        localStorage.removeItem("user");
-
-        setUser(null);
-        setProfiles([]);
-        setActiveProfile(null);
-        setTrainingSessions([]);
-        setCalendars([]);
-
-        setProfileError("");
-        setSessionError("");
-        setCalendarError("");
-    }
-
     // Show loading message while profiles are fetched
     if (user && loadingProfiles) {
         return <p>Loading your profiles...</p>;
@@ -204,6 +236,7 @@ function App() {
     return (
         <BrowserRouter>
             <Routes>
+
                 {/* Login and registration */}
                 <Route
                     path="/"
@@ -230,6 +263,7 @@ function App() {
                             />
                         }
                     >
+
                         <Route
                             path="/home"
                             element={<Home />}
@@ -248,7 +282,7 @@ function App() {
                             }
                         />
 
-                       <Route
+                        <Route
                             path="/calendar"
                             element={
                                 <Calendar
@@ -284,6 +318,12 @@ function App() {
                                 />
                             }
                         />
+
+                        <Route
+                            path="/training-programs/:id"
+                            element={<TrainingProgramDetails user={user} />}
+                        />
+
                     </Route>
                 </Route>
 
@@ -297,6 +337,7 @@ function App() {
                         />
                     }
                 />
+
             </Routes>
         </BrowserRouter>
     );

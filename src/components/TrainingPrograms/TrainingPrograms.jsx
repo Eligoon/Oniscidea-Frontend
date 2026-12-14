@@ -1,5 +1,7 @@
-
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
+
 import {
     getTrainingPrograms,
     createTrainingProgram,
@@ -8,6 +10,11 @@ import {
 } from "../../api/trainingProgramApi.js";
 
 function TrainingPrograms({ activeProfile, user }) {
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    // Read the profile ID from the URL
+    const profileId = searchParams.get("profileId");
+
     const [trainingPrograms, setTrainingPrograms] = useState([]);
     const [programName, setProgramName] = useState("");
     const [description, setDescription] = useState("");
@@ -17,6 +24,16 @@ function TrainingPrograms({ activeProfile, user }) {
 
     const [editingProgramId, setEditingProgramId] = useState(null);
 
+    // Keep the URL synchronized with the active profile
+    useEffect(() => {
+        if (activeProfile && profileId !== String(activeProfile.id)) {
+            setSearchParams({
+                profileId: String(activeProfile.id)
+            });
+        }
+    }, [activeProfile, profileId, setSearchParams]);
+
+    // Fetch training programs for the selected profile
     useEffect(() => {
         let cancelled = false;
 
@@ -30,7 +47,8 @@ function TrainingPrograms({ activeProfile, user }) {
                 if (!cancelled) {
                     setTrainingPrograms(
                         programs.filter(
-                            (program) => program.profileId === activeProfile.id
+                            (program) =>
+                                program.profileId === Number(profileId)
                         )
                     );
                 }
@@ -45,14 +63,14 @@ function TrainingPrograms({ activeProfile, user }) {
             }
         }
 
-        if (activeProfile && user) {
+        if (activeProfile && user && profileId) {
             fetchPrograms();
         }
 
         return () => {
             cancelled = true;
         };
-    }, [activeProfile, user]);
+    }, [activeProfile, user, profileId]);
 
     async function handleCreateProgram(event) {
         event.preventDefault();
@@ -159,20 +177,22 @@ function TrainingPrograms({ activeProfile, user }) {
             if (editingProgramId === programId) {
                 handleCancelEdit();
             }
-           } catch (error) {
-                console.error("Delete training program error:", error);
+        } catch (error) {
+            console.error("Delete training program error:", error);
 
-                if (error.status === 409 || error.message.includes("409")) {
-                    setError(
-                        "This training program is still being used by one or more of your training sessions. It can't be deleted, but your training history is safe!"
-                    );
-                } else {
-                    setError(
-                        "We couldn't delete your training program. Please try again."
-                    );
-                }
+            if (error.status === 409 || error.message.includes("409")) {
+                setError(
+                    "This training program is still being used by one or more of your training sessions. It can't be deleted, but your training history is safe!"
+                );
+            } else {
+                setError(
+                    "We couldn't delete your training program. Please try again."
+                );
             }
+        } finally {
+            setLoading(false);
         }
+    }
 
     if (!activeProfile) {
         return <p>Please select a profile first.</p>;
@@ -256,10 +276,14 @@ function TrainingPrograms({ activeProfile, user }) {
             {!loading && trainingPrograms.length === 0 && (
                 <p>No training programs found.</p>
             )}
-
             {trainingPrograms.map((program) => (
                 <div key={program.id}>
-                    <h3>{program.name}</h3>
+                    <h3>
+                        <Link to={`/training-programs/${program.id}`}>
+                            {program.name}
+                        </Link>
+                    </h3>
+
                     <p>{program.description}</p>
 
                     <button
