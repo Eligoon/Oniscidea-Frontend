@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { deleteProfile } from "../../api/profileApi.js";
+import "./ProfileComponents.css";
 
 function ProfileCard({
     profile,
@@ -49,40 +50,53 @@ function ProfileCard({
     }
 
     return (
-        <div>
-            <h2>{profile.name}</h2>
+        <article className={`profile-card ${isActive ? "profile-card-active" : ""}`}>
+            <div className="profile-card-header">
+                <h2>{profile.name}</h2>
 
-            <p>
-                Status: {isActive ? "Active profile" : "Inactive profile"}
-            </p>
+                <span className={isActive ? "profile-status-active" : "profile-status-inactive"}>
+                    {isActive ? "Active profile" : "Inactive profile"}
+                </span>
+            </div>
 
-            <button
-                onClick={() => setEditingProfile(profile)}
-                disabled={loading}
-            >
-                Edit profile
-            </button>
+            <div className="profile-card-actions">
+                <button
+                    className="profile-edit-button"
+                    onClick={() => setEditingProfile(profile)}
+                    disabled={loading}
+                >
+                    Edit profile
+                </button>
 
-            <button
-                onClick={() => setActiveProfile(profile)}
-                disabled={isActive || loading}
-            >
-                Switch profile
-            </button>
+                <button
+                    className="profile-switch-button"
+                    onClick={() => setActiveProfile(profile)}
+                    disabled={isActive || loading}
+                >
+                    {isActive ? "Current profile" : "Switch profile"}
+                </button>
 
-            <button
-                onClick={handleDelete}
-                disabled={isLastProfile || loading}
-            >
-                {loading ? "Deleting..." : "Delete profile"}
-            </button>
+                <button
+                    className="profile-delete-button"
+                    onClick={handleDelete}
+                    disabled={isLastProfile || loading}
+                >
+                    {loading ? "Deleting..." : "Delete profile"}
+                </button>
+            </div>
 
             {isLastProfile && (
-                <p>You cannot delete your last remaining profile.</p>
+                <p className="profile-info">
+                    You cannot delete your last remaining profile.
+                </p>
             )}
 
-            {error && <p>{error}</p>}
-        </div>
+            {error && (
+                <p className="profile-error" role="alert">
+                    {error}
+                </p>
+            )}
+        </article>
     );
 }
 

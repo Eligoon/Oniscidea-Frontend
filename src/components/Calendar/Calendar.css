@@ -1,0 +1,191 @@
+
+/* Calendar page */
+.calendar-page {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px 0;
+}
+
+/* Page heading */
+.calendar-header {
+    margin-bottom: 28px;
+}
+
+.calendar-header h1 {
+    font-size: 1.8rem;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.calendar-header p {
+    color: var(--text-secondary);
+}
+
+.calendar-header strong {
+    color: var(--accent-purple-light);
+}
+
+/* Shared sections */
+.calendar-create-section,
+.calendar-list-section,
+.calendar-sessions-section,
+.calendar-session-form-section {
+    margin-bottom: 28px;
+    padding: 20px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.calendar-page h2 {
+    margin-bottom: 18px;
+    color: var(--text-primary);
+    font-size: 1.3rem;
+}
+
+/* Calendar creation form */
+.calendar-create-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.calendar-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.calendar-form-field label {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.calendar-form-field input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.calendar-form-field input:focus {
+    outline: 2px solid var(--accent-purple);
+    outline-offset: 2px;
+}
+
+/* Buttons */
+.calendar-create-button,
+.calendar-delete-button {
+    width: fit-content;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.calendar-create-button {
+    border: 1px solid var(--accent-purple);
+    background-color: var(--accent-purple);
+    color: #ffffff;
+}
+
+.calendar-create-button:hover:not(:disabled) {
+    background-color: var(--accent-purple-light);
+}
+
+.calendar-delete-button {
+    border: 1px solid var(--accent-red);
+    background: transparent;
+    color: var(--accent-red);
+}
+
+.calendar-delete-button:hover:not(:disabled) {
+    background-color: color-mix(
+        in srgb,
+        var(--accent-red) 15%,
+        transparent
+    );
+}
+
+.calendar-create-button:disabled,
+.calendar-delete-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Calendar cards */
+.calendar-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.calendar-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--bg-secondary);
+}
+
+.calendar-card h3 {
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+/* Messages */
+.calendar-empty-message {
+    color: var(--text-secondary);
+}
+
+.calendar-error {
+    margin: 12px 0;
+    color: var(--accent-red);
+    font-size: 0.9rem;
+}
+
+/* Keyboard accessibility */
+.calendar-page button:focus-visible {
+    outline: 2px solid var(--accent-yellow);
+    outline-offset: 3px;
+}
+
+/* Larger screens */
+@media (min-width: 768px) {
+    .calendar-page {
+        padding: 32px 0;
+    }
+
+    .calendar-create-section,
+    .calendar-list-section,
+    .calendar-sessions-section,
+    .calendar-session-form-section {
+        padding: 24px;
+    }
+
+    .calendar-create-form {
+        flex-direction: row;
+        align-items: flex-end;
+    }
+
+    .calendar-form-field {
+        flex: 1;
+    }
+
+    .calendar-list {
+        grid-template-columns: repeat(
+            auto-fit,
+            minmax(240px, 1fr)
+        );
+    }
+
+    .calendar-card {
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+}

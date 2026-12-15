@@ -1,0 +1,191 @@
+
+/* Main navigation */
+.navbar {
+    width: 100%;
+    padding: 16px;
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Logo and brand */
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.navbar-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.navbar-title {
+    color: var(--text-primary);
+    font-size: 1.3rem;
+    margin-bottom: 0;
+}
+
+/* Navigation links */
+.navbar-links {
+    display: flex;
+    gap: 8px;
+    list-style: none;
+    overflow-x: auto;
+    padding-bottom: 6px;
+}
+
+.navbar-links a {
+    display: block;
+    padding: 9px 12px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+/* Logo-inspired link colours */
+.navbar-links li:nth-child(1) a {
+    --link-color: #0087BA;
+}
+
+.navbar-links li:nth-child(2) a {
+    --link-color: #6e4287;
+}
+
+.navbar-links li:nth-child(3) a {
+    --link-color: #E32D47;
+}
+
+.navbar-links li:nth-child(4) a {
+    --link-color: #F0803B;
+}
+
+.navbar-links li:nth-child(5) a {
+    --link-color: #F4DA61;
+}
+
+/* Hover and active states */
+.navbar-links a:hover,
+.navbar-links a.active {
+    color: var(--link-color);
+    background-color: color-mix(
+        in srgb,
+        var(--link-color) 20%,
+        transparent
+    );
+}
+
+.navbar-links a.active {
+    font-weight: 600;
+}
+
+/* Bottom navigation actions */
+.navbar-bottom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+/* Theme toggle */
+.navbar-theme-toggle {
+    padding: 9px 12px;
+    border: 1px solid var(--accent-purple);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--accent-purple-light);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+}
+
+.navbar-theme-toggle:hover {
+    background-color: color-mix(
+        in srgb,
+        var(--accent-purple) 15%,
+        transparent
+    );
+}
+
+/* Logout button */
+.navbar-logout {
+    padding: 9px 12px;
+    border: 1px solid var(--accent-red);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--accent-red);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+}
+
+.navbar-logout:hover {
+    background-color: color-mix(
+        in srgb,
+        var(--accent-red) 15%,
+        transparent
+    );
+}
+
+/* Keyboard accessibility */
+.navbar-links a:focus-visible,
+.navbar-logout:focus-visible,
+.navbar-theme-toggle:focus-visible {
+    outline: 2px solid var(--accent-yellow);
+    outline-offset: 3px;
+}
+
+/* Desktop sidebar */
+@media (min-width: 768px) {
+    .navbar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        min-width: 240px;
+        width: 240px;
+        align-self: flex-start;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        border-bottom: none;
+        border-right: 1px solid var(--border-color);
+    }
+
+    .navbar-brand {
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .navbar-links {
+        flex-direction: column;
+        flex: 1;
+        overflow-x: visible;
+    }
+
+    .navbar-links li,
+    .navbar-links a {
+        width: 100%;
+    }
+
+    .navbar-links a {
+        text-align: left;
+    }
+
+    /* Keep theme and logout at the bottom */
+    .navbar-bottom {
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: auto;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .navbar-theme-toggle,
+    .navbar-logout {
+        width: 100%;
+        text-align: left;
+    }
+}

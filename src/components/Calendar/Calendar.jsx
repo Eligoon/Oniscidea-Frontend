@@ -16,6 +16,8 @@ import {
     deleteTrainingSession
 } from "../../api/trainingSessionApi.js";
 
+import "./Calendar.css";
+
 function Calendar({
     trainingSessions,
     setTrainingSessions,
@@ -79,7 +81,7 @@ function Calendar({
 
     if (!activeProfile) {
         return (
-            <div>
+            <div className="calendar-page">
                 <h1>Training Calendar</h1>
                 <p>Please create or select a profile first.</p>
             </div>
@@ -202,100 +204,132 @@ function Calendar({
     }
 
     return (
-        <div>
-            <h1>Training Calendar</h1>
+        <div className="calendar-page">
+            <header className="calendar-header">
+                <h1>Training Calendar</h1>
+                <p>
+                    Active profile: <strong>{activeProfile.name}</strong>
+                </p>
+            </header>
 
-            <p>Active profile: {activeProfile.name}</p>
+            <section className="calendar-create-section">
+                <h2>Create a calendar</h2>
 
-            <h2>Create a calendar</h2>
+                <form
+                    className="calendar-create-form"
+                    onSubmit={handleCreateCalendar}
+                >
+                    <div className="calendar-form-field">
+                        <label htmlFor="calendarName">Calendar name</label>
 
-            <form onSubmit={handleCreateCalendar}>
-                <label htmlFor="calendarName">Calendar name</label>
+                        <input
+                            id="calendarName"
+                            type="text"
+                            value={calendarName}
+                            onChange={(event) =>
+                                setCalendarName(event.target.value)
+                            }
+                            placeholder="Enter calendar name"
+                        />
+                    </div>
 
-                <input
-                    id="calendarName"
-                    type="text"
-                    value={calendarName}
-                    onChange={(event) =>
-                        setCalendarName(event.target.value)
-                    }
-                    placeholder="Enter calendar name"
-                />
-
-                <button type="submit" disabled={calendarLoading}>
-                    {calendarLoading
-                        ? "Please wait..."
-                        : "Create calendar"}
-                </button>
-            </form>
+                    <button
+                        className="calendar-create-button"
+                        type="submit"
+                        disabled={calendarLoading}
+                    >
+                        {calendarLoading
+                            ? "Please wait..."
+                            : "Create calendar"}
+                    </button>
+                </form>
+            </section>
 
             {calendarActionError && (
-                <p>Error: {calendarActionError}</p>
+                <p className="calendar-error" role="alert">
+                    Error: {calendarActionError}
+                </p>
             )}
 
-            {loadingCalendars && (
-                <p>Loading your calendars...</p>
-            )}
+            <section className="calendar-list-section">
+                <h2>Your calendars</h2>
 
-            {calendarError && (
-                <p>Error loading calendars: {calendarError}</p>
-            )}
+                {loadingCalendars && (
+                    <p>Loading your calendars...</p>
+                )}
 
-            {!loadingCalendars && !calendarError && (
-                <div>
-                    <h2>Your calendars</h2>
+                {calendarError && (
+                    <p className="calendar-error">
+                        Error loading calendars: {calendarError}
+                    </p>
+                )}
 
-                    {filteredCalendars.length === 0 ? (
-                        <p>No calendars found for this profile yet.</p>
+                {!loadingCalendars && !calendarError && (
+                    filteredCalendars.length === 0 ? (
+                        <p className="calendar-empty-message">
+                            No calendars found for this profile yet.
+                        </p>
                     ) : (
-                        filteredCalendars.map((calendar) => (
-                            <div key={calendar.id}>
-                                <h3>{calendar.name}</h3>
-
-                                <button
-                                    onClick={() =>
-                                        handleDeleteCalendar(calendar)
-                                    }
-                                    disabled={calendarLoading}
+                        <div className="calendar-list">
+                            {filteredCalendars.map((calendar) => (
+                                <article
+                                    className="calendar-card"
+                                    key={calendar.id}
                                 >
-                                    Delete calendar
-                                </button>
-                            </div>
-                        ))
-                    )}
-                </div>
-            )}
+                                    <h3>{calendar.name}</h3>
 
-            <h2>Your training sessions</h2>
+                                    <button
+                                        className="calendar-delete-button"
+                                        onClick={() =>
+                                            handleDeleteCalendar(calendar)
+                                        }
+                                        disabled={calendarLoading}
+                                    >
+                                        Delete calendar
+                                    </button>
+                                </article>
+                            ))}
+                        </div>
+                    )
+                )}
+            </section>
 
-            {loadingSessions && (
-                <p>Loading training sessions...</p>
-            )}
+            <section className="calendar-sessions-section">
+                <h2>Your training sessions</h2>
 
-            {sessionError && (
-                <p>Error loading training sessions: {sessionError}</p>
-            )}
+                {loadingSessions && (
+                    <p>Loading training sessions...</p>
+                )}
 
-            {!loadingSessions && !sessionError && (
-                <TrainingSessionList
-                    trainingSessions={trainingSessions}
+                {sessionError && (
+                    <p className="calendar-error">
+                        Error loading training sessions: {sessionError}
+                    </p>
+                )}
+
+                {!loadingSessions && !sessionError && (
+                    <TrainingSessionList
+                        trainingSessions={trainingSessions}
+                        calendars={filteredCalendars}
+                        onEdit={handleEditSession}
+                        onDelete={handleDeleteSession}
+                    />
+                )}
+            </section>
+
+            <section className="calendar-session-form-section">
+                <TrainingSessionForm
+                    key={editingSession ? editingSession.id : "new"}
                     calendars={filteredCalendars}
-                    onEdit={handleEditSession}
-                    onDelete={handleDeleteSession}
+                    trainingPrograms={trainingPrograms}
+                    user={user}
+                    setTrainingSessions={setTrainingSessions}
+                    loadingPrograms={loadingPrograms}
+                    programError={programError}
+                    editingSession={editingSession}
+                    onCancelEdit={handleCancelEdit}
                 />
-            )}
-
-            <TrainingSessionForm
-                key={editingSession ? editingSession.id : "new"}
-                calendars={filteredCalendars}
-                trainingPrograms={trainingPrograms}
-                user={user}
-                setTrainingSessions={setTrainingSessions}
-                loadingPrograms={loadingPrograms}
-                programError={programError}
-                editingSession={editingSession}
-                onCancelEdit={handleCancelEdit}
-            />
+            </section>
         </div>
     );
 }

@@ -1,9 +1,9 @@
-
 import { useState } from "react";
 import {
     createProfile,
     updateProfile
 } from "../../api/profileApi.js";
+import "./ProfileComponents.css";
 
 function ProfileForm({
     profiles,
@@ -68,16 +68,17 @@ function ProfileForm({
     }
 
     return (
-        <div>
-            <h2>
+        <div className="profile-form-card">
+            <h2 className="profile-form-title">
                 {editingProfile ? "Edit profile" : "Create a new profile"}
             </h2>
 
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label>Profile name</label>
+            <form className="profile-form" onSubmit={handleSubmit}>
+                <div className="profile-form-field">
+                    <label htmlFor="profile-name">Profile name</label>
 
                     <input
+                        id="profile-name"
                         type="text"
                         value={name}
                         onChange={(event) => setName(event.target.value)}
@@ -87,25 +88,36 @@ function ProfileForm({
                     />
                 </div>
 
-                <button type="submit" disabled={loading}>
-                    {loading
-                        ? "Saving..."
-                        : editingProfile
-                            ? "Save changes"
-                            : "Save profile"}
-                </button>
-
-                {editingProfile && (
+                <div className="profile-form-actions">
                     <button
-                        type="button"
-                        onClick={() => setEditingProfile(null)}
+                        className="profile-save-button"
+                        type="submit"
                         disabled={loading}
                     >
-                        Cancel
+                        {loading
+                            ? "Saving..."
+                            : editingProfile
+                                ? "Save changes"
+                                : "Save profile"}
                     </button>
-                )}
 
-                {error && <p>{error}</p>}
+                    {editingProfile && (
+                        <button
+                            className="profile-cancel-button"
+                            type="button"
+                            onClick={() => setEditingProfile(null)}
+                            disabled={loading}
+                        >
+                            Cancel
+                        </button>
+                    )}
+                </div>
+
+                {error && (
+                    <p className="profile-error" role="alert">
+                        {error}
+                    </p>
+                )}
             </form>
         </div>
     );

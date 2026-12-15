@@ -1,11 +1,17 @@
 import { Outlet } from "react-router-dom";
 import Navbar from "./NavBar.jsx";
+import "./MainLayout.css";
 
-function MainLayout({ onLogout }) {
+function MainLayout({ onLogout, theme, onThemeChange }) {
     return (
-        <div>
-            <Navbar onLogout={onLogout} />
-            <main>
+        <div className="main-layout">
+            <Navbar
+                onLogout={onLogout}
+                theme={theme}
+                onThemeChange={onThemeChange}
+            />
+
+            <main className="main-content">
                 <Outlet />
             </main>
         </div>

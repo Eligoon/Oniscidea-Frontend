@@ -16,6 +16,7 @@ import Calendar from "./components/Calendar/Calendar.jsx";
 import Notes from "./components/Notes/Notes.jsx";
 import TrainingPrograms from "./components/TrainingPrograms/TrainingPrograms.jsx";
 import TrainingProgramDetails from "./components/TrainingPrograms/TrainingProgramDetails.jsx";
+import Exercises from "./components/Exercises/Exercises.jsx";
 
 import { getProfiles } from "./api/profileApi.js";
 import { getTrainingSessions } from "./api/trainingSessionApi.js";
@@ -63,6 +64,11 @@ function getSavedUser() {
 function App() {
     const [user, setUser] = useState(getSavedUser);
 
+    // Restore saved theme, defaulting to dark mode
+    const [theme, setTheme] = useState(
+        () => localStorage.getItem("theme") || "dark"
+    );
+
     const [profiles, setProfiles] = useState([]);
     const [activeProfile, setActiveProfile] = useState(null);
 
@@ -94,10 +100,23 @@ function App() {
         setActiveProfile(null);
         setTrainingSessions([]);
         setCalendars([]);
+        setNotes([]);
 
         setProfileError("");
         setSessionError("");
         setCalendarError("");
+    }
+
+    // Change and save the selected theme
+    function handleThemeChange() {
+        setTheme((currentTheme) => {
+            const newTheme =
+                currentTheme === "dark" ? "light" : "dark";
+
+            localStorage.setItem("theme", newTheme);
+
+            return newTheme;
+        });
     }
 
     // Register automatic logout when the JWT expires
@@ -108,6 +127,11 @@ function App() {
             setUnauthorizedHandler(null);
         };
     }, []);
+
+    // Apply the selected theme to the document
+    useEffect(() => {
+        document.documentElement.setAttribute("data-theme", theme);
+    }, [theme]);
 
     // Fetch profiles when the user logs in or is restored
     useEffect(() => {
@@ -262,6 +286,8 @@ function App() {
                                 setActiveProfile={setActiveProfile}
                                 user={user}
                                 onLogout={handleLogout}
+                                theme={theme}
+                                onThemeChange={handleThemeChange}
                             />
                         }
                     >
@@ -327,6 +353,11 @@ function App() {
                         <Route
                             path="/training-programs/:id"
                             element={<TrainingProgramDetails user={user} />}
+                        />
+
+                        <Route
+                            path="/exercises"
+                            element={<Exercises user={user} />}
                         />
 
                     </Route>

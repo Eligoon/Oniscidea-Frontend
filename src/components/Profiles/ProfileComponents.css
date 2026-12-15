@@ -1,0 +1,194 @@
+
+/* Shared profile component styles */
+.profile-card,
+.profile-form-card {
+    padding: 20px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Profile card */
+.profile-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.profile-card-active {
+    border-color: var(--accent-purple);
+}
+
+.profile-card-header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-card-header h2 {
+    color: var(--text-primary);
+    font-size: 1.25rem;
+}
+
+/* Profile status */
+.profile-status-active,
+.profile-status-inactive {
+    width: fit-content;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.profile-status-active {
+    background-color: color-mix(in srgb, var(--accent-purple) 20%, transparent);
+    color: var(--accent-purple-light);
+}
+
+.profile-status-inactive {
+    background-color: var(--bg-hover);
+    color: var(--text-secondary);
+}
+
+/* Profile buttons */
+.profile-card-actions,
+.profile-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.profile-card-actions button,
+.profile-form-actions button {
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.profile-edit-button {
+    border: 1px solid var(--accent-purple);
+    background: transparent;
+    color: var(--accent-purple-light);
+}
+
+.profile-edit-button:hover {
+    background-color: color-mix(in srgb, var(--accent-purple) 15%, transparent);
+}
+
+.profile-switch-button,
+.profile-save-button {
+    border: 1px solid var(--accent-purple);
+    background-color: var(--accent-purple);
+    color: #ffffff;
+}
+
+.profile-switch-button:hover:not(:disabled),
+.profile-save-button:hover:not(:disabled) {
+    background-color: var(--accent-purple-light);
+}
+
+.profile-delete-button {
+    border: 1px solid var(--accent-red);
+    background: transparent;
+    color: var(--accent-red);
+}
+
+.profile-delete-button:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--accent-red) 15%, transparent);
+}
+
+.profile-card-actions button:disabled,
+.profile-form-actions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* Profile information and errors */
+.profile-info {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.profile-error {
+    color: var(--accent-red);
+    font-size: 0.9rem;
+}
+
+/* Profile form */
+.profile-form-card {
+    margin-top: 24px;
+}
+
+.profile-form-title {
+    margin-bottom: 20px;
+    color: var(--text-primary);
+    font-size: 1.3rem;
+}
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.profile-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-form-field label {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.profile-form-field input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.profile-form-field input::placeholder {
+    color: var(--text-secondary);
+}
+
+.profile-form-field input:focus {
+    outline: 2px solid var(--accent-purple);
+    outline-offset: 2px;
+}
+
+.profile-cancel-button {
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-primary);
+}
+
+.profile-cancel-button:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+}
+
+/* Keyboard accessibility */
+.profile-card button:focus-visible,
+.profile-form button:focus-visible {
+    outline: 2px solid var(--accent-yellow);
+    outline-offset: 3px;
+}
+
+/* Larger screens */
+@media (min-width: 768px) {
+    .profile-card,
+    .profile-form-card {
+        padding: 24px;
+    }
+
+    .profile-card-header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+}

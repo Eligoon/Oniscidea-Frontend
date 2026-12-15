@@ -1,0 +1,72 @@
+
+/* Profiles page */
+.profiles-page {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px 0;
+}
+
+/* Page heading */
+.profiles-header {
+    margin-bottom: 28px;
+}
+
+.profiles-header h1 {
+    font-size: 1.8rem;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.profiles-header p {
+    color: var(--text-secondary);
+}
+
+/* Create profile button */
+.profiles-create-button {
+    padding: 11px 18px;
+    margin-bottom: 28px;
+    border: 1px solid var(--accent-purple);
+    border-radius: 8px;
+    background-color: var(--accent-purple);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.profiles-create-button:hover {
+    background-color: var(--accent-purple-light);
+}
+
+/* Profile cards list */
+.profiles-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+/* Profile form section */
+.profiles-form-section {
+    margin-top: 24px;
+}
+
+/* Keyboard accessibility */
+.profiles-create-button:focus-visible {
+    outline: 2px solid var(--accent-yellow);
+    outline-offset: 3px;
+}
+
+/* Larger screens */
+@media (min-width: 768px) {
+    .profiles-page {
+        padding: 32px 0;
+    }
+
+    .profiles-list {
+        grid-template-columns: repeat(
+            auto-fit,
+            minmax(260px, 1fr)
+        );
+    }
+}
