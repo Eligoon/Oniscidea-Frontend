@@ -77,6 +77,8 @@ function App() {
     const [loadingCalendars, setLoadingCalendars] = useState(false);
     const [calendarError, setCalendarError] = useState("");
 
+    const [notes, setNotes] = useState([]);
+
     // Save user after successful login
     function handleLogin(userData) {
         localStorage.setItem("user", JSON.stringify(userData));
@@ -304,7 +306,10 @@ function App() {
                             path="/notes"
                             element={
                                 <Notes
+                                    notes={notes}
+                                    setNotes={setNotes}
                                     activeProfile={activeProfile}
+                                    user={user}
                                 />
                             }
                         />
