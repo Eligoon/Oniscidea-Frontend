@@ -1,8 +1,7 @@
-
 import { useState } from "react";
 import { loginUser } from "../../api/authApi.js";
 
-function Login({ onLogin }) {
+function Login({ onLogin, sessionExpired }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
@@ -23,6 +22,12 @@ function Login({ onLogin }) {
     return (
         <div>
             <h2>Login</h2>
+
+            {sessionExpired && (
+                <div role="alert">
+                    Your login session has expired. Please log in again.
+                </div>
+            )}
 
             <form onSubmit={handleSubmit}>
                 <div>

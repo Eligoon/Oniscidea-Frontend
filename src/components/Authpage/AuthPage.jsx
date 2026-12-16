@@ -1,10 +1,13 @@
 import Login from "./Login.jsx";
 import Register from "./Register.jsx";
 
-function AuthPage({ onLogin }) {
+function AuthPage({ onLogin, sessionExpired }) {
     return (
         <div>
-            <Login onLogin={onLogin} />
+            <Login
+                onLogin={onLogin}
+                sessionExpired={sessionExpired}
+            />
             <Register />
         </div>
     );

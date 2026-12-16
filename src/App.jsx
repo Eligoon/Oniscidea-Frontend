@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
     BrowserRouter,
     Routes,
@@ -64,6 +64,9 @@ function getSavedUser() {
 function App() {
     const [user, setUser] = useState(getSavedUser);
 
+    // Track whether the user was logged out because the session expired
+    const [sessionExpired, setSessionExpired] = useState(false);
+
     // Restore saved theme, defaulting to dark mode
     const [theme, setTheme] = useState(
         () => localStorage.getItem("theme") || "dark"
@@ -88,11 +91,12 @@ function App() {
     // Save user after successful login
     function handleLogin(userData) {
         localStorage.setItem("user", JSON.stringify(userData));
+        setSessionExpired(false);
         setUser(userData);
     }
 
     // Remove saved user when logging out
-    function handleLogout() {
+    const handleLogout = useCallback((expired = false) => {
         localStorage.removeItem("user");
 
         setUser(null);
@@ -105,7 +109,10 @@ function App() {
         setProfileError("");
         setSessionError("");
         setCalendarError("");
-    }
+
+        // Only show the expiration message when the session actually expired
+        setSessionExpired(expired);
+    }, []);
 
     // Change and save the selected theme
     function handleThemeChange() {
@@ -119,14 +126,58 @@ function App() {
         });
     }
 
-    // Register automatic logout when the JWT expires
+    // Register automatic logout when an API request returns 401
     useEffect(() => {
-        setUnauthorizedHandler(handleLogout);
+        setUnauthorizedHandler(() => {
+            handleLogout(true);
+        });
 
         return () => {
             setUnauthorizedHandler(null);
         };
-    }, []);
+    }, [handleLogout]);
+
+    // Automatically log out when the JWT reaches its expiration time
+    useEffect(() => {
+        if (!user?.token) {
+            return;
+        }
+
+        let timeout;
+
+        try {
+            // Decode the JWT payload
+            const payload = JSON.parse(
+                atob(user.token.split(".")[1])
+            );
+
+            // Calculate remaining time until expiration
+            const expirationTime = payload.exp * 1000;
+            const remainingTime = expirationTime - Date.now();
+
+            // Schedule logout if the token is expired or invalid
+            if (!payload.exp || remainingTime <= 0) {
+                timeout = setTimeout(() => {
+                    handleLogout(true);
+                }, 0);
+            } else {
+                // Schedule automatic logout at expiration
+                timeout = setTimeout(() => {
+                    handleLogout(true);
+                }, Math.min(remainingTime, 2147483647));
+            }
+
+        } catch {
+            // Invalid token
+            timeout = setTimeout(() => {
+                handleLogout(true);
+            }, 0);
+        }
+
+        // Clear timer if user logs in or out
+        return () => clearTimeout(timeout);
+
+    }, [user, handleLogout]);
 
     // Apply the selected theme to the document
     useEffect(() => {
@@ -269,7 +320,12 @@ function App() {
                     element={
                         user
                             ? <Navigate to="/home" replace />
-                            : <AuthPage onLogin={handleLogin} />
+                            : (
+                                <AuthPage
+                                    onLogin={handleLogin}
+                                    sessionExpired={sessionExpired}
+                                />
+                            )
                     }
                 />
 
@@ -285,7 +341,7 @@ function App() {
                                 activeProfile={activeProfile}
                                 setActiveProfile={setActiveProfile}
                                 user={user}
-                                onLogout={handleLogout}
+                                onLogout={() => handleLogout(false)}
                                 theme={theme}
                                 onThemeChange={handleThemeChange}
                             />
