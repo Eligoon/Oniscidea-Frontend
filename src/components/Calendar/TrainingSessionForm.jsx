@@ -1,8 +1,11 @@
 import { useState } from "react";
+
 import {
     createTrainingSession,
     updateTrainingSession
 } from "../../api/trainingSessionApi.js";
+
+import styles from "./TrainingSessionForm.module.css";
 
 function formatDate(date) {
     if (Array.isArray(date)) {
@@ -32,10 +35,16 @@ function TrainingSessionForm({
     loadingPrograms,
     programError,
     editingSession,
+    initialCalendarId,
+    initialDate,
     onCancelEdit
 }) {
     const [calendarId, setCalendarId] = useState(
-        () => editingSession ? String(editingSession.calendarId) : ""
+        () => editingSession
+            ? String(editingSession.calendarId)
+            : initialCalendarId
+                ? String(initialCalendarId)
+                : ""
     );
 
     const [trainingProgramId, setTrainingProgramId] = useState(
@@ -43,7 +52,9 @@ function TrainingSessionForm({
     );
 
     const [date, setDate] = useState(
-        () => editingSession ? formatDate(editingSession.date) : ""
+        () => editingSession
+            ? formatDate(editingSession.date)
+            : initialDate || ""
     );
 
     const [startTime, setStartTime] = useState(
@@ -119,9 +130,7 @@ function TrainingSessionForm({
                     newSession
                 ]);
 
-                setCalendarId("");
                 setTrainingProgramId("");
-                setDate("");
                 setStartTime("");
                 setEndTime("");
                 setNotes("");
@@ -136,21 +145,21 @@ function TrainingSessionForm({
     }
 
     return (
-        <div>
-            <h2>
-                {editingSession
-                    ? "Edit training session"
-                    : "Create a training session"}
-            </h2>
-
-            {loadingPrograms && <p>Loading training programs...</p>}
+        <div className={styles.trainingSessionForm}>
+            {loadingPrograms && (
+                <p className={styles.trainingFormInfo}>
+                    Loading training programs...
+                </p>
+            )}
 
             {programError && (
-                <p>Error loading training programs: {programError}</p>
+                <p className={styles.trainingFormError} role="alert">
+                    Error loading training programs: {programError}
+                </p>
             )}
 
             <form onSubmit={handleSubmit}>
-                <div>
+                <div className={styles.calendarFormField}>
                     <label htmlFor="calendarId">Calendar</label>
 
                     <select
@@ -168,7 +177,7 @@ function TrainingSessionForm({
                     </select>
                 </div>
 
-                <div>
+                <div className={styles.calendarFormField}>
                     <label htmlFor="trainingProgramId">Training program</label>
 
                     <select
@@ -188,7 +197,7 @@ function TrainingSessionForm({
                     </select>
                 </div>
 
-                <div>
+                <div className={styles.calendarFormField}>
                     <label htmlFor="date">Date</label>
 
                     <input
@@ -199,7 +208,7 @@ function TrainingSessionForm({
                     />
                 </div>
 
-                <div>
+                <div className={styles.calendarFormField}>
                     <label htmlFor="startTime">Start time</label>
 
                     <input
@@ -210,7 +219,7 @@ function TrainingSessionForm({
                     />
                 </div>
 
-                <div>
+                <div className={styles.calendarFormField}>
                     <label htmlFor="endTime">End time</label>
 
                     <input
@@ -221,7 +230,7 @@ function TrainingSessionForm({
                     />
                 </div>
 
-                <div>
+                <div className={styles.calendarFormField}>
                     <label htmlFor="notes">Notes</label>
 
                     <textarea
@@ -232,26 +241,42 @@ function TrainingSessionForm({
                     />
                 </div>
 
-                {error && <p>Error: {error}</p>}
-                {success && <p>{success}</p>}
+                {error && (
+                    <p className={styles.trainingFormError} role="alert">
+                        Error: {error}
+                    </p>
+                )}
 
-                <button type="submit" disabled={loading}>
-                    {loading
-                        ? "Saving..."
-                        : editingSession
-                            ? "Save changes"
-                            : "Save training session"}
-                </button>
+                {success && (
+                    <p className={styles.trainingFormSuccess} role="status">
+                        {success}
+                    </p>
+                )}
 
-                {editingSession && (
+                <div className={styles.trainingFormActions}>
                     <button
-                        type="button"
-                        onClick={onCancelEdit}
+                        className="calendar-create-button"
+                        type="submit"
                         disabled={loading}
                     >
-                        Cancel editing
+                        {loading
+                            ? "Saving..."
+                            : editingSession
+                                ? "Save changes"
+                                : "Save training session"}
                     </button>
-                )}
+
+                    {editingSession && (
+                        <button
+                            className="calendar-manage-button"
+                            type="button"
+                            onClick={onCancelEdit}
+                            disabled={loading}
+                        >
+                            Cancel editing
+                        </button>
+                    )}
+                </div>
             </form>
         </div>
     );

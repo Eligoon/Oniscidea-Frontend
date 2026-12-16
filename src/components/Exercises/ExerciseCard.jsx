@@ -1,48 +1,57 @@
+import styles from "./ExerciseCard.module.css";
 
 function ExerciseCard({ exercise, onEdit, onDelete }) {
     return (
-        <div>
-            <h3>{exercise.name}</h3>
-            <p>{exercise.description}</p>
+        <article className={styles.exerciseCard}>
+            <div className={styles.cardContent}>
+                <h3 className={styles.exerciseName}>
+                    {exercise.name}
+                </h3>
 
-            {exercise.bodyParts?.length > 0 && (
-                <div>
-                    {exercise.bodyParts.map((bodyPart) => (
-                        <span
-                            key={bodyPart.id}
-                            style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "5px",
-                                marginRight: "12px"
-                            }}
-                        >
+                <p className={styles.exerciseDescription}>
+                    {exercise.description}
+                </p>
+
+                {exercise.bodyParts?.length > 0 && (
+                    <div className={styles.bodyParts}>
+                        {exercise.bodyParts.map((bodyPart) => (
                             <span
+                                key={bodyPart.id}
+                                className={styles.bodyPartLabel}
                                 style={{
-                                    width: "10px",
-                                    height: "10px",
-                                    borderRadius: "50%",
-                                    backgroundColor: bodyPart.color
+                                    "--body-part-color": bodyPart.color
                                 }}
-                            />
-                            {bodyPart.name}
-                        </span>
-                    ))}
-                </div>
-            )}
+                            >
+                                <span
+                                    className={styles.bodyPartDot}
+                                />
+                                {bodyPart.name}
+                            </span>
+                        ))}
+                    </div>
+                )}
+            </div>
 
             {exercise.custom === true && (
-                <div>
-                    <button onClick={() => onEdit(exercise)}>
+                <div className={styles.cardActions}>
+                    <button
+                        type="button"
+                        className={styles.editButton}
+                        onClick={() => onEdit(exercise)}
+                    >
                         Edit
                     </button>
 
-                    <button onClick={() => onDelete(exercise)}>
+                    <button
+                        type="button"
+                        className={styles.deleteButton}
+                        onClick={() => onDelete(exercise)}
+                    >
                         Delete
                     </button>
                 </div>
             )}
-        </div>
+        </article>
     );
 }
 

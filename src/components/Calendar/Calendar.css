@@ -9,7 +9,7 @@
 
 /* Page heading */
 .calendar-header {
-    margin-bottom: 28px;
+    margin-bottom: 24px;
 }
 
 .calendar-header h1 {
@@ -27,11 +27,10 @@
 }
 
 /* Shared sections */
-.calendar-create-section,
-.calendar-list-section,
+.calendar-management-section,
 .calendar-sessions-section,
 .calendar-session-form-section {
-    margin-bottom: 28px;
+    margin-bottom: 24px;
     padding: 20px;
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
@@ -39,9 +38,74 @@
 }
 
 .calendar-page h2 {
-    margin-bottom: 18px;
+    margin-bottom: 14px;
     color: var(--text-primary);
     font-size: 1.3rem;
+}
+
+/* Calendar management */
+.calendar-management-heading,
+.calendar-sessions-heading,
+.calendar-form-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.calendar-management-heading p,
+.calendar-sessions-heading p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.calendar-management-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Calendar cards */
+.calendar-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.calendar-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--bg-secondary);
+}
+
+.calendar-card.active {
+    border: 2px solid var(--accent-blue);
+    background-color: var(--bg-hover);
+}
+
+.calendar-select-button {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.calendar-selected-label {
+    color: var(--accent-blue);
+    font-size: 0.75rem;
+    font-weight: 600;
 }
 
 /* Calendar creation form */
@@ -49,6 +113,9 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
 }
 
 .calendar-form-field {
@@ -62,7 +129,9 @@
     font-weight: 600;
 }
 
-.calendar-form-field input {
+.calendar-form-field input,
+.calendar-form-field select,
+.calendar-form-field textarea {
     width: 100%;
     padding: 11px 12px;
     border: 1px solid var(--border-color);
@@ -71,19 +140,28 @@
     color: var(--text-primary);
 }
 
-.calendar-form-field input:focus {
+.calendar-form-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.calendar-form-field input:focus,
+.calendar-form-field select:focus,
+.calendar-form-field textarea:focus {
     outline: 2px solid var(--accent-purple);
     outline-offset: 2px;
 }
 
 /* Buttons */
 .calendar-create-button,
-.calendar-delete-button {
+.calendar-delete-button,
+.calendar-manage-button,
+.calendar-month-button {
     width: fit-content;
     padding: 10px 14px;
     border-radius: 8px;
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .calendar-create-button {
@@ -94,6 +172,18 @@
 
 .calendar-create-button:hover:not(:disabled) {
     background-color: var(--accent-purple-light);
+}
+
+.calendar-manage-button,
+.calendar-month-button {
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.calendar-manage-button:hover:not(:disabled),
+.calendar-month-button:hover:not(:disabled) {
+    background-color: var(--bg-hover);
 }
 
 .calendar-delete-button {
@@ -111,31 +201,281 @@
 }
 
 .calendar-create-button:disabled,
-.calendar-delete-button:disabled {
+.calendar-delete-button:disabled,
+.calendar-manage-button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
-/* Calendar cards */
-.calendar-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
+/* Monthly calendar */
+.monthly-calendar-section {
+    width: 100%;
+    margin: 24px 0;
+    padding: 20px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
 }
 
-.calendar-card {
+.calendar-month-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.calendar-month-navigation h2 {
+    margin: 0;
+    text-align: center;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.calendar-weekday {
+    text-align: center;
+    font-weight: bold;
+    padding: 10px 2px;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.calendar-day {
+    min-width: 0;
+    min-height: 85px;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    text-align: left;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.calendar-day:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent-purple);
+}
+
+/* Selected day */
+.calendar-day.selected {
+    border: 2px solid var(--accent-blue);
+    background: color-mix(
+        in srgb,
+        var(--accent-blue) 12%,
+        var(--bg-secondary)
+    );
+    box-shadow: 0 0 0 1px color-mix(
+        in srgb,
+        var(--accent-blue) 20%,
+        transparent
+    );
+}
+
+/* Today's date */
+.calendar-day.today {
+    border-color: color-mix(
+        in srgb,
+        var(--accent-orange) 65%,
+        var(--border-color)
+    );
+    background: color-mix(
+        in srgb,
+        var(--accent-orange) 8%,
+        var(--bg-secondary)
+    );
+}
+
+.calendar-day.today .calendar-day-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    min-height: 26px;
+    padding: 2px 6px;
+    border-radius: 7px;
+    background-color: color-mix(
+        in srgb,
+        var(--accent-orange) 18%,
+        transparent
+    );
+    color: var(--accent-orange);
+    font-weight: bold;
+}
+
+/* Keep the selected-day styling stronger than today's styling */
+.calendar-day.today.selected {
+    border: 2px solid var(--accent-blue);
+    background: color-mix(
+        in srgb,
+        var(--accent-blue) 12%,
+        var(--bg-secondary)
+    );
+}
+
+.calendar-day-empty {
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+}
+
+.calendar-day-empty:hover {
+    background: transparent;
+    border-color: transparent;
+}
+
+/* Days containing training sessions */
+.calendar-day.has-sessions {
+    border-color: color-mix(
+        in srgb,
+        var(--accent-purple) 70%,
+        var(--border-color)
+    );
+}
+
+.calendar-session-indicator {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background-color: color-mix(
+        in srgb,
+        var(--accent-purple) 18%,
+        transparent
+    );
+    color: var(--accent-purple-light);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+/* Selected-day sessions */
+.calendar-sessions-heading {
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.calendar-sessions-heading h2 {
+    margin-bottom: 6px;
+}
+
+/* Training session cards */
+.training-session-list {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 16px;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background-color: var(--bg-secondary);
 }
 
-.calendar-card h3 {
+.training-session-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background-color: var(--bg-secondary);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.training-session-card:hover {
+    border-color: var(--accent-purple);
+    background-color: var(--bg-hover);
+}
+
+.training-session-card h3 {
     color: var(--text-primary);
     font-size: 1.1rem;
+    margin-bottom: 2px;
+}
+
+.training-session-card p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.training-session-card button {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.training-session-card button:hover {
+    border-color: var(--accent-blue);
+    background-color: var(--bg-hover);
+}
+
+.training-session-card button:last-child {
+    border-color: var(--accent-red);
+    color: var(--accent-red);
+}
+
+.training-session-card button:last-child:hover {
+    background-color: color-mix(
+        in srgb,
+        var(--accent-red) 15%,
+        transparent
+    );
+}
+
+/* Body-part labels */
+.training-session-body-parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0;
+}
+
+.training-session-body-part {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.4;
+}
+
+/* Session form */
+.calendar-session-form-section {
+    scroll-margin-top: 20px;
+}
+
+.calendar-form-heading {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.calendar-form-heading h2 {
+    margin-bottom: 0;
+}
+
+.training-session-form form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
 /* Messages */
@@ -161,11 +501,30 @@
         padding: 32px 0;
     }
 
-    .calendar-create-section,
-    .calendar-list-section,
+    .calendar-management-section,
     .calendar-sessions-section,
-    .calendar-session-form-section {
+    .calendar-session-form-section,
+    .monthly-calendar-section {
         padding: 24px;
+    }
+
+    .calendar-management-heading,
+    .calendar-sessions-heading {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .calendar-list {
+        grid-template-columns: repeat(
+            auto-fit,
+            minmax(200px, 1fr)
+        );
+    }
+
+    .calendar-card {
+        justify-content: space-between;
+        align-items: flex-start;
     }
 
     .calendar-create-form {
@@ -173,19 +532,88 @@
         align-items: flex-end;
     }
 
-    .calendar-form-field {
+    .calendar-create-form .calendar-form-field {
         flex: 1;
     }
 
-    .calendar-list {
-        grid-template-columns: repeat(
-            auto-fit,
-            minmax(240px, 1fr)
-        );
+    .calendar-weekdays,
+    .calendar-grid {
+        gap: 8px;
     }
 
-    .calendar-card {
-        justify-content: space-between;
-        align-items: flex-start;
+    .calendar-day {
+        min-height: 95px;
+    }
+
+    .training-session-card {
+        padding: 20px;
+    }
+
+    .training-session-card button {
+        width: fit-content;
+    }
+}
+
+@media (max-width: 600px) {
+    .calendar-weekdays,
+    .calendar-grid {
+        gap: 3px;
+    }
+
+    .calendar-weekday {
+        font-size: 0.65rem;
+        padding: 8px 0;
+    }
+
+    .calendar-day {
+        min-height: 65px;
+        padding: 5px 3px;
+        font-size: 0.85rem;
+    }
+
+    .calendar-session-indicator {
+        font-size: 0.55rem;
+        padding: 2px 4px;
+    }
+
+    .calendar-month-navigation {
+        gap: 5px;
+    }
+
+    .calendar-month-navigation h2 {
+        font-size: 1.05rem;
+    }
+
+    .calendar-month-button {
+        padding: 8px;
+        font-size: 0.8rem;
+    }
+
+    .calendar-management-actions {
+        width: 100%;
+    }
+
+    .calendar-management-actions button {
+        flex: 1;
+    }
+
+    .training-session-card {
+        padding: 14px;
+    }
+}
+
+/* Show full weekday names by default */
+.weekday-short {
+    display: none;
+}
+
+/* Short weekday names on mobile */
+@media (max-width: 600px) {
+    .weekday-full {
+        display: none;
+    }
+
+    .weekday-short {
+        display: inline;
     }
 }

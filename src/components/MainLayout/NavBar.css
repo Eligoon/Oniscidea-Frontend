@@ -67,6 +67,10 @@
     --link-color: #F4DA61;
 }
 
+.navbar-links li:nth-child(6) a {
+    --link-color: #A4B83B;
+}
+
 /* Hover and active states */
 .navbar-links a:hover,
 .navbar-links a.active {

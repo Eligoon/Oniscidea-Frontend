@@ -1,0 +1,166 @@
+
+/* Note form section */
+.noteFormSection {
+    width: 100%;
+    padding: 20px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+.noteFormSection h2 {
+    margin-bottom: 18px;
+    color: var(--text-primary);
+    font-size: 1.3rem;
+}
+
+/* Form layout */
+.noteForm {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Form fields */
+.formField {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.formField label {
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.formField input,
+.formField textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.formField textarea {
+    min-height: 160px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.formField input:focus,
+.formField textarea:focus {
+    outline: none;
+    border-color: var(--accent-purple);
+    box-shadow: 0 0 0 3px color-mix(
+        in srgb,
+        var(--accent-purple) 20%,
+        transparent
+    );
+}
+
+.formField input::placeholder,
+.formField textarea::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.75;
+}
+
+.formField input:disabled,
+.formField textarea:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Form buttons */
+.formActions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.formActions button {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.formActions button:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+}
+
+.saveButton {
+    border: none;
+    background-color: var(--accent-yellow);
+    color: #242026;
+}
+
+.cancelButton {
+    border: 1px solid var(--border-color);
+    background-color: transparent;
+    color: var(--text-primary);
+}
+
+.formActions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Form messages */
+.formError,
+.formSuccess {
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.formError {
+    border: 1px solid var(--accent-red);
+    background-color: color-mix(
+        in srgb,
+        var(--accent-red) 10%,
+        transparent
+    );
+    color: var(--accent-red);
+}
+
+.formSuccess {
+    border: 1px solid var(--accent-blue);
+    background-color: color-mix(
+        in srgb,
+        var(--accent-blue) 10%,
+        transparent
+    );
+    color: var(--accent-blue);
+}
+
+/* Keyboard accessibility */
+.formActions button:focus-visible {
+    outline: 2px solid var(--accent-purple-light);
+    outline-offset: 3px;
+}
+
+/* Larger screens */
+@media (min-width: 600px) {
+    .noteFormSection {
+        padding: 24px;
+    }
+
+    .formActions {
+        flex-direction: row;
+    }
+
+    .formActions button {
+        width: auto;
+        min-width: 130px;
+    }
+}

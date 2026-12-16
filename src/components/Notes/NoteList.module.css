@@ -1,0 +1,132 @@
+
+/* Note list */
+.noteList {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+.noteList h2 {
+    color: var(--text-primary);
+    font-size: 1.3rem;
+}
+
+/* Note card grid */
+.noteGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
+/* Individual note cards */
+.noteCard {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 18px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+.noteCard h3 {
+    color: var(--text-primary);
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+}
+
+/* Note content */
+.noteText {
+    color: var(--text-primary);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Creation date */
+.noteDate {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: auto;
+}
+
+/* Empty state */
+.emptyMessage {
+    color: var(--text-secondary);
+    padding: 16px;
+}
+
+/* Note action buttons */
+.noteActions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 4px;
+}
+
+.noteActions button {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.noteActions button:hover {
+    transform: translateY(-1px);
+}
+
+/* Edit button */
+.editButton {
+    background-color: var(--accent-purple);
+    color: white;
+}
+
+.editButton:hover {
+    filter: brightness(1.1);
+}
+
+/* Delete button */
+.deleteButton {
+    background-color: transparent;
+    border-color: var(--accent-red) !important;
+    color: var(--accent-red);
+}
+
+.deleteButton:hover {
+    background-color: color-mix(
+        in srgb,
+        var(--accent-red) 12%,
+        transparent
+    );
+}
+
+/* Keyboard accessibility */
+.noteActions button:focus-visible {
+    outline: 2px solid var(--accent-yellow);
+    outline-offset: 3px;
+}
+
+/* Larger screens */
+@media (min-width: 600px) {
+    .noteActions {
+        flex-direction: row;
+    }
+
+    .noteActions button {
+        width: auto;
+        flex: 1;
+    }
+}
+
+@media (min-width: 900px) {
+    .noteGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

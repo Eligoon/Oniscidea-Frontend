@@ -8,6 +8,8 @@ import {
     removeBodyPartFromExercise
 } from "../../api/bodyPartApi.js";
 
+import styles from "./ExerciseForm.module.css";
+
 function ExerciseForm({
     user,
     bodyParts,
@@ -134,13 +136,13 @@ function ExerciseForm({
     }
 
     return (
-        <section>
+        <section className={styles.exerciseForm}>
             <h2>
                 {editingExercise ? "Edit exercise" : "Create a custom exercise"}
             </h2>
 
             <form onSubmit={handleSubmit}>
-                <div>
+                <div className={styles.formField}>
                     <label htmlFor="exerciseName">
                         Exercise name
                     </label>
@@ -153,10 +155,11 @@ function ExerciseForm({
                             setExerciseName(event.target.value)
                         }
                         placeholder="e.g. Dumbbell shoulder press"
+                        disabled={saving}
                     />
                 </div>
 
-                <div>
+                <div className={styles.formField}>
                     <label htmlFor="exerciseDescription">
                         Description
                     </label>
@@ -168,65 +171,77 @@ function ExerciseForm({
                             setExerciseDescription(event.target.value)
                         }
                         placeholder="Describe how to perform the exercise..."
+                        disabled={saving}
                     />
                 </div>
 
-                <div>
+                <div className={styles.bodyPartsSection}>
                     <h3>Targeted body parts</h3>
 
-                    {bodyParts.map((bodyPart) => (
-                        <label
-                            key={bodyPart.id}
-                            style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "8px",
-                                marginBottom: "8px"
-                            }}
-                        >
-                            <input
-                                type="checkbox"
-                                checked={selectedBodyParts.includes(bodyPart.id)}
-                                onChange={() =>
-                                    handleBodyPartChange(bodyPart.id)
-                                }
-                            />
+                    <div className={styles.bodyPartsList}>
+                        {bodyParts.map((bodyPart) => (
+                            <label
+                                key={bodyPart.id}
+                                className={styles.bodyPartOption}
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={selectedBodyParts.includes(bodyPart.id)}
+                                    onChange={() =>
+                                        handleBodyPartChange(bodyPart.id)
+                                    }
+                                    disabled={saving}
+                                />
 
-                            <span
-                                style={{
-                                    width: "14px",
-                                    height: "14px",
-                                    borderRadius: "50%",
-                                    backgroundColor: bodyPart.color,
-                                    display: "inline-block"
-                                }}
-                            />
+                                <span
+                                    className={styles.bodyPartColor}
+                                    style={{
+                                        backgroundColor: bodyPart.color
+                                    }}
+                                />
 
-                            {bodyPart.name}
-                        </label>
-                    ))}
+                                {bodyPart.name}
+                            </label>
+                        ))}
+                    </div>
                 </div>
 
-                {formError && <p>{formError}</p>}
-                {formSuccess && <p>{formSuccess}</p>}
+                {formError && (
+                    <p className={styles.formError} role="alert">
+                        {formError}
+                    </p>
+                )}
 
-                <button type="submit" disabled={saving}>
-                    {saving
-                        ? "Saving..."
-                        : editingExercise
-                            ? "Save changes"
-                            : "Create exercise"}
-                </button>
+                {formSuccess && (
+                    <p className={styles.formSuccess} role="status">
+                        {formSuccess}
+                    </p>
+                )}
 
-                {(editingExercise || showCancelButton) && onCancel && (
+                <div className={styles.formActions}>
                     <button
-                        type="button"
-                        onClick={onCancel}
+                        className={styles.saveButton}
+                        type="submit"
                         disabled={saving}
                     >
-                        Cancel
+                        {saving
+                            ? "Saving..."
+                            : editingExercise
+                                ? "Save changes"
+                                : "Create exercise"}
                     </button>
-                )}
+
+                    {(editingExercise || showCancelButton) && onCancel && (
+                        <button
+                            className={styles.cancelButton}
+                            type="button"
+                            onClick={onCancel}
+                            disabled={saving}
+                        >
+                            Cancel
+                        </button>
+                    )}
+                </div>
             </form>
         </section>
     );

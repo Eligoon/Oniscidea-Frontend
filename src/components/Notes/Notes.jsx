@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 import NoteList from "./NoteList.jsx";
 import NoteForm from "./NoteForm.jsx";
@@ -8,12 +8,27 @@ import {
     deleteNote
 } from "../../api/noteApi.js";
 
+import styles from "./Notes.module.css";
+
 function Notes({ notes, setNotes, activeProfile, user }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
     const [showForm, setShowForm] = useState(false);
     const [editingNote, setEditingNote] = useState(null);
+
+    // Reference to the note form, used for scrolling when editing
+    const noteFormRef = useRef(null);
+
+    // Scroll to the form when editing a note
+    useEffect(() => {
+        if (editingNote && noteFormRef.current) {
+            noteFormRef.current.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+    }, [editingNote]);
 
     // Load notes from the backend
     useEffect(() => {
@@ -93,25 +108,54 @@ function Notes({ notes, setNotes, activeProfile, user }) {
     }
 
     if (!activeProfile) {
-        return <p>Please select a profile first.</p>;
+        return (
+            <div className={styles.notesPage}>
+                <p>Please select a profile first.</p>
+            </div>
+        );
     }
 
     return (
-        <div>
-            <h1>My Notes</h1>
+        <div className={styles.notesPage}>
+            <header className={styles.notesHeader}>
+                <div>
+                    <h1>My Notes</h1>
+                    <p>Create and manage your training notes.</p>
+                </div>
 
-            <p>Create and manage your training notes.</p>
+                <button
+                    className={styles.createNoteButton}
+                    type="button"
+                    onClick={handleCreateClick}
+                >
+                    + Create new note
+                </button>
+            </header>
 
-            <button
-                type="button"
-                onClick={handleCreateClick}
-            >
-                Create new note
-            </button>
+            {loading && (
+                <p className={styles.notesInfo}>
+                    Loading notes...
+                </p>
+            )}
 
-            {loading && <p>Loading notes...</p>}
+            {error && (
+                <p className={styles.notesError} role="alert">
+                    Error: {error}
+                </p>
+            )}
 
-            {error && <p>Error: {error}</p>}
+            {showForm && (
+                <div ref={noteFormRef}>
+                    <NoteForm
+                        key={editingNote ? editingNote.id : "new"}
+                        activeProfile={activeProfile}
+                        user={user}
+                        setNotes={setNotes}
+                        editingNote={editingNote}
+                        onCancelEdit={handleCancelEdit}
+                    />
+                </div>
+            )}
 
             <NoteList
                 notes={notes}
@@ -119,17 +163,6 @@ function Notes({ notes, setNotes, activeProfile, user }) {
                 onEdit={handleEdit}
                 onDelete={handleDelete}
             />
-
-            {showForm && (
-                <NoteForm
-                    key={editingNote ? editingNote.id : "new"}
-                    activeProfile={activeProfile}
-                    user={user}
-                    setNotes={setNotes}
-                    editingNote={editingNote}
-                    onCancelEdit={handleCancelEdit}
-                />
-            )}
         </div>
     );
 }

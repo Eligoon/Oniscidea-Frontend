@@ -1,6 +1,8 @@
-function formatDate(date) {
+import styles from "./NoteList.module.css";
+
+function parseDate(date) {
     if (!date) {
-        return "Unknown date";
+        return null;
     }
 
     let parsedDate;
@@ -21,6 +23,16 @@ function formatDate(date) {
     }
 
     if (Number.isNaN(parsedDate.getTime())) {
+        return null;
+    }
+
+    return parsedDate;
+}
+
+function formatDate(date) {
+    const parsedDate = parseDate(date);
+
+    if (!parsedDate) {
         return "Unknown date";
     }
 
@@ -37,36 +49,62 @@ function NoteList({
     onEdit,
     onDelete
 }) {
-    const filteredNotes = notes.filter(
-        (note) => note.profileId === activeProfile.id
-    );
+    const filteredNotes = notes
+        .filter(
+            (note) => note.profileId === activeProfile.id
+        )
+        .sort((a, b) => {
+            const dateA = parseDate(a.createdAt)?.getTime() ?? 0;
+            const dateB = parseDate(b.createdAt)?.getTime() ?? 0;
+
+            return dateB - dateA;
+        });
 
     return (
-        <div>
+        <div className={styles.noteList}>
             <h2>Your notes</h2>
 
             {filteredNotes.length === 0 ? (
-                <p>No notes found yet.</p>
+                <p className={styles.emptyMessage}>
+                    No notes found yet.
+                </p>
             ) : (
-                filteredNotes.map((note) => (
-                    <div key={note.id}>
-                        <h3>{note.title}</h3>
+                <div className={styles.noteGrid}>
+                    {filteredNotes.map((note) => (
+                        <article
+                            key={note.id}
+                            className={styles.noteCard}
+                        >
+                            <h3>{note.title}</h3>
 
-                        <p>{note.text}</p>
+                            <p className={styles.noteText}>
+                                {note.text}
+                            </p>
 
-                        <p>
-                            Created: {formatDate(note.createdAt)}
-                        </p>
+                            <p className={styles.noteDate}>
+                                Created: {formatDate(note.createdAt)}
+                            </p>
 
-                        <button onClick={() => onEdit(note)}>
-                            Edit note
-                        </button>
+                            <div className={styles.noteActions}>
+                                <button
+                                    type="button"
+                                    className={styles.editButton}
+                                    onClick={() => onEdit(note)}
+                                >
+                                    Edit note
+                                </button>
 
-                        <button onClick={() => onDelete(note)}>
-                            Delete note
-                        </button>
-                    </div>
-                ))
+                                <button
+                                    type="button"
+                                    className={styles.deleteButton}
+                                    onClick={() => onDelete(note)}
+                                >
+                                    Delete note
+                                </button>
+                            </div>
+                        </article>
+                    ))}
+                </div>
             )}
         </div>
     );

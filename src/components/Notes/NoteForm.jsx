@@ -5,6 +5,8 @@ import {
     updateNote
 } from "../../api/noteApi.js";
 
+import styles from "./NoteForm.module.css";
+
 function NoteForm({
     activeProfile,
     user,
@@ -85,15 +87,18 @@ function NoteForm({
     }
 
     return (
-        <div>
+        <section className={styles.noteFormSection}>
             <h2>
                 {editingNote
                     ? "Edit note"
                     : "Create new note"}
             </h2>
 
-            <form onSubmit={handleSubmit}>
-                <div>
+            <form
+                className={styles.noteForm}
+                onSubmit={handleSubmit}
+            >
+                <div className={styles.formField}>
                     <label htmlFor="noteTitle">
                         Note title
                     </label>
@@ -110,7 +115,7 @@ function NoteForm({
                     />
                 </div>
 
-                <div>
+                <div className={styles.formField}>
                     <label htmlFor="noteText">
                         Note content
                     </label>
@@ -126,28 +131,44 @@ function NoteForm({
                     />
                 </div>
 
-                <button type="submit" disabled={loading}>
-                    {loading
-                        ? "Please wait..."
-                        : editingNote
-                            ? "Save changes"
-                            : "Create note"}
-                </button>
-
-                {editingNote && (
+                <div className={styles.formActions}>
                     <button
-                        type="button"
-                        onClick={onCancelEdit}
+                        className={styles.saveButton}
+                        type="submit"
                         disabled={loading}
                     >
-                        Cancel
+                        {loading
+                            ? "Please wait..."
+                            : editingNote
+                                ? "Save changes"
+                                : "Create note"}
                     </button>
-                )}
+
+                    {editingNote && (
+                        <button
+                            className={styles.cancelButton}
+                            type="button"
+                            onClick={onCancelEdit}
+                            disabled={loading}
+                        >
+                            Cancel
+                        </button>
+                    )}
+                </div>
             </form>
 
-            {error && <p>Error: {error}</p>}
-            {success && <p>{success}</p>}
-        </div>
+            {error && (
+                <p className={styles.formError} role="alert">
+                    Error: {error}
+                </p>
+            )}
+
+            {success && (
+                <p className={styles.formSuccess} role="status">
+                    {success}
+                </p>
+            )}
+        </section>
     );
 }
 

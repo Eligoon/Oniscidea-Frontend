@@ -1,0 +1,126 @@
+
+/* Training session form */
+.trainingSessionForm {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.trainingSessionForm form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Form fields */
+.calendarFormField {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.calendarFormField label {
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.calendarFormField input,
+.calendarFormField select,
+.calendarFormField textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.calendarFormField textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.calendarFormField input:focus,
+.calendarFormField select:focus,
+.calendarFormField textarea:focus {
+    outline: none;
+    border-color: var(--accent-purple);
+    box-shadow: 0 0 0 3px color-mix(
+        in srgb,
+        var(--accent-purple) 20%,
+        transparent
+    );
+}
+
+/* Placeholder text */
+.calendarFormField input::placeholder,
+.calendarFormField textarea::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.75;
+}
+
+/* Form messages */
+.trainingFormError {
+    padding: 11px 14px;
+    border: 1px solid var(--accent-red);
+    border-radius: 8px;
+    background-color: color-mix(
+        in srgb,
+        var(--accent-red) 10%,
+        transparent
+    );
+    color: var(--accent-red);
+    font-size: 0.9rem;
+}
+
+.trainingFormSuccess {
+    padding: 11px 14px;
+    border: 1px solid var(--accent-blue);
+    border-radius: 8px;
+    background-color: color-mix(
+        in srgb,
+        var(--accent-blue) 10%,
+        transparent
+    );
+    color: var(--accent-blue);
+    font-size: 0.9rem;
+}
+
+.trainingFormInfo {
+    margin-bottom: 14px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* Form buttons */
+.trainingFormActions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.trainingFormActions button {
+    width: 100%;
+    min-height: 44px;
+}
+
+/* Disabled buttons */
+.trainingFormActions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Larger screens */
+@media (min-width: 600px) {
+    .trainingFormActions {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .trainingFormActions button {
+        width: fit-content;
+    }
+}
