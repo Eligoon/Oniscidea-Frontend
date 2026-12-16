@@ -1,0 +1,78 @@
+
+.card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
+    min-width: 0;
+}
+
+.card h3 {
+    margin: 0 0 0.75rem;
+    color: var(--text-primary);
+}
+
+.programLink {
+    color: var(--link-color);
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+
+.programLink:hover {
+    opacity: 0.75;
+    text-decoration: underline;
+}
+
+.description {
+    color: var(--text-secondary);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: auto;
+}
+
+.actions button {
+    flex: 1;
+    min-height: 44px;
+    padding: 0.65rem 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}
+
+.editButton {
+    background: var(--secondary-button-background);
+    color: var(--text-primary);
+}
+
+.deleteButton {
+    background: #b83245;
+    color: white;
+}
+
+.actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .card {
+        padding: 1rem;
+    }
+
+    .actions button {
+        min-height: 46px;
+    }
+}

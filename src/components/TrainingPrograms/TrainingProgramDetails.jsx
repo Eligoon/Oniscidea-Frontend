@@ -1,22 +1,30 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
+
 import { getTrainingProgram } from "../../api/trainingProgramApi.js";
 import { getExercises } from "../../api/exerciseApi.js";
 import { getBodyParts } from "../../api/bodyPartApi.js";
+
 import ExerciseForm from "../Exercises/ExerciseForm.jsx";
+
 import {
     getTrainingProgramExercises,
     addExerciseToTrainingProgram,
     removeExerciseFromTrainingProgram
 } from "../../api/trainingProgramExerciseApi.js";
 
+import styles from "./TrainingProgramDetails.module.css";
+
 function TrainingProgramDetails({ user }) {
     const { id } = useParams();
+
+    const exercisesSectionRef = useRef(null);
 
     const [program, setProgram] = useState(null);
     const [exercises, setExercises] = useState([]);
     const [availableExercises, setAvailableExercises] = useState([]);
     const [bodyParts, setBodyParts] = useState([]);
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [formError, setFormError] = useState("");
@@ -32,6 +40,14 @@ function TrainingProgramDetails({ user }) {
     const [newExerciseReps, setNewExerciseReps] = useState(12);
     const [newExerciseRest, setNewExerciseRest] = useState(60);
     const [formKey, setFormKey] = useState(0);
+
+    // Scroll to the assigned exercises section
+    function scrollToExercises() {
+        exercisesSectionRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
 
     // Fetch training program, assigned exercises and available exercises
     useEffect(() => {
@@ -123,6 +139,9 @@ function TrainingProgramDetails({ user }) {
             setPlannedSets(3);
             setPlannedReps(12);
             setRestSeconds(60);
+
+            // Scroll to the updated exercise overview
+            requestAnimationFrame(scrollToExercises);
         } catch (error) {
             setFormError(error.message);
         } finally {
@@ -158,6 +177,9 @@ function TrainingProgramDetails({ user }) {
             setNewExerciseSets(3);
             setNewExerciseReps(12);
             setNewExerciseRest(60);
+
+            // Scroll to the updated exercise overview
+            requestAnimationFrame(scrollToExercises);
         } catch (error) {
             setFormError(error.message);
         } finally {
@@ -198,15 +220,27 @@ function TrainingProgramDetails({ user }) {
     }
 
     if (loading) {
-        return <p>Loading training program...</p>;
+        return (
+            <p className={styles.message}>
+                Loading training program...
+            </p>
+        );
     }
 
     if (error && !program) {
-        return <p>Error: {error}</p>;
+        return (
+            <p className={styles.error}>
+                Error: {error}
+            </p>
+        );
     }
 
     if (!program) {
-        return <p>Training program not found.</p>;
+        return (
+            <p className={styles.message}>
+                Training program not found.
+            </p>
+        );
     }
 
     // Exclude exercises that are already part of this program
@@ -219,68 +253,93 @@ function TrainingProgramDetails({ user }) {
     );
 
     return (
-        <div>
+        <div className={styles.page}>
             <h1>{program.name}</h1>
 
-            <p>{program.description || "No description available."}</p>
+            <p className={styles.description}>
+                {program.description || "No description available."}
+            </p>
 
-            <h2>Exercises</h2>
+            <section
+                ref={exercisesSectionRef}
+                className={styles.section}
+            >
+                <h2>Exercises</h2>
 
-            {exercises.length === 0 ? (
-                <p>No exercises have been added to this program yet.</p>
-            ) : (
-                exercises.map((exercise) => (
-                    <div key={exercise.id}>
-                        <h3>{exercise.exerciseName}</h3>
+                {error && (
+                    <p className={styles.error} role="alert">
+                        {error}
+                    </p>
+                )}
 
-                        <p>
-                            {exercise.plannedSets ?? "-"} sets ×{" "}
-                            {exercise.plannedReps ?? "-"} reps
-                        </p>
+                {exercises.length === 0 ? (
+                    <p className={styles.message}>
+                        No exercises have been added to this program yet.
+                    </p>
+                ) : (
+                    <div className={styles.exerciseList}>
+                        {exercises.map((exercise) => (
+                            <article
+                                className={styles.exerciseCard}
+                                key={exercise.id}
+                            >
+                                <h3>{exercise.exerciseName}</h3>
 
-                        <p>
-                            Rest: {exercise.restSeconds ?? "-"} seconds
-                        </p>
+                                <p>
+                                    {exercise.plannedSets ?? "-"} sets ×{" "}
+                                    {exercise.plannedReps ?? "-"} reps
+                                </p>
 
-                        <p>Order: {exercise.exerciseOrder}</p>
+                                <p>
+                                    Rest: {exercise.restSeconds ?? "-"} seconds
+                                </p>
 
-                        {exercise.bodyParts?.length > 0 && (
-                            <div>
-                                {exercise.bodyParts.map((bodyPart) => (
-                                    <span
-                                        key={bodyPart.id}
-                                        style={{
-                                            backgroundColor: bodyPart.color,
-                                            color: "#ffffff",
-                                            padding: "4px 8px",
-                                            marginRight: "6px",
-                                            borderRadius: "6px"
-                                        }}
-                                    >
-                                        {bodyPart.name}
-                                    </span>
-                                ))}
-                            </div>
-                        )}
+                                <p>Order: {exercise.exerciseOrder}</p>
 
-                        <button
-                            type="button"
-                            onClick={() => handleRemoveExercise(exercise)}
-                        >
-                            Remove exercise
-                        </button>
+                                {exercise.bodyParts?.length > 0 && (
+                                    <div className={styles.bodyParts}>
+                                        {exercise.bodyParts.map((bodyPart) => (
+                                            <span
+                                                className={styles.bodyPart}
+                                                key={bodyPart.id}
+                                                style={{
+                                                    backgroundColor: bodyPart.color
+                                                }}
+                                            >
+                                                {bodyPart.name}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
+
+                                <button
+                                    type="button"
+                                    className={styles.removeButton}
+                                    onClick={() =>
+                                        handleRemoveExercise(exercise)
+                                    }
+                                >
+                                    Remove exercise
+                                </button>
+                            </article>
+                        ))}
                     </div>
-                ))
-            )}
+                )}
+            </section>
 
-            <section>
+            <section className={styles.section}>
                 <h2>Add an existing exercise</h2>
 
                 {exercisesNotAdded.length === 0 ? (
-                    <p>All available exercises have been added.</p>
+                    <p className={styles.message}>
+                        All available exercises have been added.
+                    </p>
                 ) : (
-                    <form onSubmit={handleAddExercise}>
-                        <div>
+                    <form
+                        className={styles.form}
+                        onSubmit={handleAddExercise}
+                    >
+                        <div className={styles.field}>
                             <label htmlFor="exercise">
                                 Select exercise
                             </label>
@@ -293,7 +352,9 @@ function TrainingProgramDetails({ user }) {
                                 }
                                 required
                             >
-                                <option value="">Choose an exercise</option>
+                                <option value="">
+                                    Choose an exercise
+                                </option>
 
                                 {exercisesNotAdded.map((exercise) => (
                                     <option
@@ -306,7 +367,7 @@ function TrainingProgramDetails({ user }) {
                             </select>
                         </div>
 
-                        <div>
+                        <div className={styles.field}>
                             <label htmlFor="plannedSets">
                                 Planned sets
                             </label>
@@ -323,7 +384,7 @@ function TrainingProgramDetails({ user }) {
                             />
                         </div>
 
-                        <div>
+                        <div className={styles.field}>
                             <label htmlFor="plannedReps">
                                 Planned reps
                             </label>
@@ -340,7 +401,7 @@ function TrainingProgramDetails({ user }) {
                             />
                         </div>
 
-                        <div>
+                        <div className={styles.field}>
                             <label htmlFor="restSeconds">
                                 Rest time (seconds)
                             </label>
@@ -357,7 +418,11 @@ function TrainingProgramDetails({ user }) {
                             />
                         </div>
 
-                        {formError && <p>{formError}</p>}
+                        {formError && (
+                            <p className={styles.error} role="alert">
+                                {formError}
+                            </p>
+                        )}
 
                         <button type="submit" disabled={saving}>
                             {saving ? "Adding..." : "Add exercise"}
@@ -366,12 +431,13 @@ function TrainingProgramDetails({ user }) {
                 )}
             </section>
 
-            <section>
+            <section className={styles.section}>
                 <h2>Create a new exercise</h2>
 
                 {!showCreateForm ? (
                     <button
                         type="button"
+                        className={styles.actionButton}
                         onClick={() => setShowCreateForm(true)}
                     >
                         Create new exercise
@@ -380,55 +446,57 @@ function TrainingProgramDetails({ user }) {
                     <>
                         <h3>Training details for this program</h3>
 
-                        <div>
-                            <label htmlFor="newExerciseSets">
-                                Planned sets
-                            </label>
+                        <div className={styles.form}>
+                            <div className={styles.field}>
+                                <label htmlFor="newExerciseSets">
+                                    Planned sets
+                                </label>
 
-                            <input
-                                id="newExerciseSets"
-                                type="number"
-                                min="1"
-                                value={newExerciseSets}
-                                onChange={(event) =>
-                                    setNewExerciseSets(event.target.value)
-                                }
-                                required
-                            />
-                        </div>
+                                <input
+                                    id="newExerciseSets"
+                                    type="number"
+                                    min="1"
+                                    value={newExerciseSets}
+                                    onChange={(event) =>
+                                        setNewExerciseSets(event.target.value)
+                                    }
+                                    required
+                                />
+                            </div>
 
-                        <div>
-                            <label htmlFor="newExerciseReps">
-                                Planned reps
-                            </label>
+                            <div className={styles.field}>
+                                <label htmlFor="newExerciseReps">
+                                    Planned reps
+                                </label>
 
-                            <input
-                                id="newExerciseReps"
-                                type="number"
-                                min="1"
-                                value={newExerciseReps}
-                                onChange={(event) =>
-                                    setNewExerciseReps(event.target.value)
-                                }
-                                required
-                            />
-                        </div>
+                                <input
+                                    id="newExerciseReps"
+                                    type="number"
+                                    min="1"
+                                    value={newExerciseReps}
+                                    onChange={(event) =>
+                                        setNewExerciseReps(event.target.value)
+                                    }
+                                    required
+                                />
+                            </div>
 
-                        <div>
-                            <label htmlFor="newExerciseRest">
-                                Rest time (seconds)
-                            </label>
+                            <div className={styles.field}>
+                                <label htmlFor="newExerciseRest">
+                                    Rest time (seconds)
+                                </label>
 
-                            <input
-                                id="newExerciseRest"
-                                type="number"
-                                min="0"
-                                value={newExerciseRest}
-                                onChange={(event) =>
-                                    setNewExerciseRest(event.target.value)
-                                }
-                                required
-                            />
+                                <input
+                                    id="newExerciseRest"
+                                    type="number"
+                                    min="0"
+                                    value={newExerciseRest}
+                                    onChange={(event) =>
+                                        setNewExerciseRest(event.target.value)
+                                    }
+                                    required
+                                />
+                            </div>
                         </div>
 
                         <ExerciseForm
@@ -444,9 +512,16 @@ function TrainingProgramDetails({ user }) {
                 )}
             </section>
 
-            {formError && <p>{formError}</p>}
+            {formError && (
+                <p className={styles.error} role="alert">
+                    {formError}
+                </p>
+            )}
 
-            <Link to="/training-programs">
+            <Link
+                className={styles.backLink}
+                to="/training-programs"
+            >
                 Back to training programs
             </Link>
         </div>

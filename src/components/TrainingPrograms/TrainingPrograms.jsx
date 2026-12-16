@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Link } from "react-router-dom";
 
 import {
     getTrainingPrograms,
@@ -8,6 +7,11 @@ import {
     updateTrainingProgram,
     deleteTrainingProgram
 } from "../../api/trainingProgramApi.js";
+
+import TrainingProgramForm from "./TrainingProgramForm.jsx";
+import TrainingProgramCard from "./TrainingProgramCard.jsx";
+
+import styles from "./TrainingPrograms.module.css";
 
 function TrainingPrograms({ activeProfile, user }) {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -72,6 +76,7 @@ function TrainingPrograms({ activeProfile, user }) {
         };
     }, [activeProfile, user, profileId]);
 
+    // Create a training program
     async function handleCreateProgram(event) {
         event.preventDefault();
 
@@ -105,12 +110,14 @@ function TrainingPrograms({ activeProfile, user }) {
         }
     }
 
+    // Fill the form with the selected program
     function handleEditClick(program) {
         setEditingProgramId(program.id);
         setProgramName(program.name);
         setDescription(program.description || "");
     }
 
+    // Cancel editing
     function handleCancelEdit() {
         setEditingProgramId(null);
         setProgramName("");
@@ -118,6 +125,7 @@ function TrainingPrograms({ activeProfile, user }) {
         setError("");
     }
 
+    // Update an existing training program
     async function handleUpdateProgram(event) {
         event.preventDefault();
 
@@ -153,6 +161,7 @@ function TrainingPrograms({ activeProfile, user }) {
         }
     }
 
+    // Delete a training program
     async function handleDeleteProgram(programId) {
         const confirmed = window.confirm(
             "Are you sure you want to delete this training program?"
@@ -199,110 +208,54 @@ function TrainingPrograms({ activeProfile, user }) {
     }
 
     return (
-        <div>
+        <div className={styles.page}>
             <h1>Training Programs</h1>
 
-            <p>Active profile: {activeProfile.name}</p>
+            <p className={styles.activeProfile}>
+                Active profile: {activeProfile.name}
+            </p>
 
-            <h2>
-                {editingProgramId !== null
-                    ? "Edit training program"
-                    : "Create training program"}
-            </h2>
-
-            <form
+            <TrainingProgramForm
+                programName={programName}
+                setProgramName={setProgramName}
+                description={description}
+                setDescription={setDescription}
+                editingProgramId={editingProgramId}
+                loading={loading}
+                error={error}
                 onSubmit={
                     editingProgramId !== null
                         ? handleUpdateProgram
                         : handleCreateProgram
                 }
-            >
-                <div>
-                    <label htmlFor="programName">
-                        Program name
-                    </label>
+                onCancel={handleCancelEdit}
+            />
 
-                    <input
-                        id="programName"
-                        type="text"
-                        value={programName}
-                        onChange={(event) =>
-                            setProgramName(event.target.value)
-                        }
-                        placeholder="Enter program name"
-                    />
-                </div>
+            <h2 className={styles.sectionTitle}>Your training programs</h2>
 
-                <div>
-                    <label htmlFor="description">
-                        Description
-                    </label>
-
-                    <textarea
-                        id="description"
-                        value={description}
-                        onChange={(event) =>
-                            setDescription(event.target.value)
-                        }
-                        placeholder="Describe your training program"
-                    />
-                </div>
-
-                <button type="submit" disabled={loading}>
-                    {loading
-                        ? "Please wait..."
-                        : editingProgramId !== null
-                            ? "Save changes"
-                            : "Create program"}
-                </button>
-
-                {editingProgramId !== null && (
-                    <button
-                        type="button"
-                        onClick={handleCancelEdit}
-                        disabled={loading}
-                    >
-                        Cancel
-                    </button>
-                )}
-            </form>
-
-            {error && <p>Error: {error}</p>}
-
-            <h2>Your training programs</h2>
-
-            {loading && <p>Loading training programs...</p>}
+            {loading && (
+                <p className={styles.message}>
+                    Loading training programs...
+                </p>
+            )}
 
             {!loading && trainingPrograms.length === 0 && (
-                <p>No training programs found.</p>
+                <p className={styles.message}>
+                    No training programs found.
+                </p>
             )}
-            {trainingPrograms.map((program) => (
-                <div key={program.id}>
-                    <h3>
-                        <Link to={`/training-programs/${program.id}`}>
-                            {program.name}
-                        </Link>
-                    </h3>
 
-                    <p>{program.description}</p>
-
-                    <button
-                        type="button"
-                        onClick={() => handleEditClick(program)}
-                        disabled={loading}
-                    >
-                        Edit
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => handleDeleteProgram(program.id)}
-                        disabled={loading}
-                    >
-                        Delete
-                    </button>
-                </div>
-            ))}
+            <div className={styles.programList}>
+                {trainingPrograms.map((program) => (
+                    <TrainingProgramCard
+                        key={program.id}
+                        program={program}
+                        loading={loading}
+                        onEdit={handleEditClick}
+                        onDelete={handleDeleteProgram}
+                    />
+                ))}
+            </div>
         </div>
     );
 }
