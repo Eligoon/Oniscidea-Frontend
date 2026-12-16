@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { registerUser } from "../../api/authApi.js";
 
+import styles from "./Register.module.css";
+
 function Register() {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
@@ -39,13 +41,18 @@ function Register() {
     }
 
     return (
-        <div>
-            <h2>Create an account</h2>
+        <section className={styles.card}>
+            <h2 className={styles.heading}>Create an account</h2>
 
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label>Name</label>
+            <p className={styles.description}>
+                Join Oniscidea and start organizing your training.
+            </p>
+
+            <form className={styles.form} onSubmit={handleSubmit}>
+                <div className={styles.field}>
+                    <label htmlFor="registerName">Name</label>
                     <input
+                        id="registerName"
                         type="text"
                         value={name}
                         onChange={(event) => setName(event.target.value)}
@@ -54,9 +61,10 @@ function Register() {
                     />
                 </div>
 
-                <div>
-                    <label>Email</label>
+                <div className={styles.field}>
+                    <label htmlFor="registerEmail">Email</label>
                     <input
+                        id="registerEmail"
                         type="email"
                         value={email}
                         onChange={(event) => setEmail(event.target.value)}
@@ -65,9 +73,10 @@ function Register() {
                     />
                 </div>
 
-                <div>
-                    <label>Password</label>
+                <div className={styles.field}>
+                    <label htmlFor="registerPassword">Password</label>
                     <input
+                        id="registerPassword"
                         type="password"
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
@@ -76,9 +85,10 @@ function Register() {
                     />
                 </div>
 
-                <div>
-                    <label>Confirm password</label>
+                <div className={styles.field}>
+                    <label htmlFor="confirmPassword">Confirm password</label>
                     <input
+                        id="confirmPassword"
                         type="password"
                         value={confirmPassword}
                         onChange={(event) => setConfirmPassword(event.target.value)}
@@ -87,14 +97,27 @@ function Register() {
                     />
                 </div>
 
-                <button type="submit" disabled={loading}>
+                {error && (
+                    <p className={styles.error} role="alert">
+                        {error}
+                    </p>
+                )}
+
+                {success && (
+                    <p className={styles.success} role="status">
+                        {success}
+                    </p>
+                )}
+
+                <button
+                    className={styles.submitButton}
+                    type="submit"
+                    disabled={loading}
+                >
                     {loading ? "Creating account..." : "Create account"}
                 </button>
-
-                {error && <p>{error}</p>}
-                {success && <p>{success}</p>}
             </form>
-        </div>
+        </section>
     );
 }
 
