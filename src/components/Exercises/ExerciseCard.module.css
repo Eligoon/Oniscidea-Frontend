@@ -68,12 +68,45 @@
     font-weight: 600;
 }
 
+/* Improve visibility of white and dark body-part labels */
+.bodyPartLabel[style*="255, 255, 255"],
+.bodyPartLabel[style*="#FFFFFF"],
+.bodyPartLabel[style*="#ffffff"] {
+    border-color: #777777;
+}
+
+.bodyPartLabel[style*="38, 55, 70"],
+.bodyPartLabel[style*="#263746"] {
+    border-color: #AEBCCA;
+}
+
+/* Body part colour indicator */
 .bodyPartDot {
     width: 8px;
     height: 8px;
     flex-shrink: 0;
     border-radius: 50%;
     background-color: var(--body-part-color);
+    border: 1px solid transparent;
+}
+
+/* Make the white Push dot visible */
+.bodyPartLabel[style*="255, 255, 255"] .bodyPartDot,
+.bodyPartLabel[style*="#FFFFFF"] .bodyPartDot,
+.bodyPartLabel[style*="#ffffff"] .bodyPartDot {
+    border-color: #777777;
+}
+
+/* Make the dark Pull dot visible */
+.bodyPartLabel[style*="38, 55, 70"] .bodyPartDot,
+.bodyPartLabel[style*="#263746"] .bodyPartDot {
+    border-color: #AEBCCA;
+}
+
+/* Make the dark Leg dot visible in dark mode */
+.bodyPartLabel[style*="0, 27, 94"] .bodyPartDot,
+.bodyPartLabel[style*="#001B5E"] .bodyPartDot {
+    border-color: #2d4d70;
 }
 
 /* Card action buttons */

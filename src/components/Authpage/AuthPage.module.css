@@ -25,15 +25,28 @@
     }
 }
 
+/* Logo and website name */
 .logoContainer {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
 }
 
 .logo {
-  width: 180px;
-  max-width: 60%;
-  height: auto;
-  object-fit: contain;
+    width: 180px;
+    max-width: 60%;
+    height: auto;
+    object-fit: contain;
+}
+
+.siteName {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-align: center;
 }
