@@ -14,6 +14,7 @@ import {
 } from "../../api/setLogApi.js";
 import { updateTrainingSession } from "../../api/trainingSessionApi.js";
 
+import WorkoutForm from "./WorkoutForm.jsx";
 import styles from "./Workout.module.css";
 
 // Create an empty set
@@ -130,16 +131,15 @@ function Workout({ session, user, onClose, onSessionUpdated }) {
                             exercise.plannedSets ?? 0
                         );
 
-                        const emptySetCount = Math.max(
-                            0,
-                            plannedSets - savedSets.length
-                        );
-
-                        const emptySets = Array.from(
-                            { length: emptySetCount },
-                            (_, index) =>
-                                createEmptySet(savedSets.length + index + 1)
-                        );
+                        // Only generate planned sets when the exercise
+                        // has never been started before.
+                        const emptySets = existingLog
+                            ? []
+                            : Array.from(
+                                { length: plannedSets },
+                                (_, index) =>
+                                    createEmptySet(index + 1)
+                            );
 
                         return {
                             ...exercise,
@@ -215,6 +215,33 @@ function Workout({ session, user, onClose, onSessionUpdated }) {
         );
     }
 
+    // Ensure an exercise log exists in the backend
+    async function ensureExerciseLog(exerciseIndex) {
+        const exercise = exercises[exerciseIndex];
+
+        if (exercise.exerciseLogId) {
+            return exercise.exerciseLogId;
+        }
+
+        const newLog = await createExerciseLog(
+            session.id,
+            exercise.exerciseId,
+            user.token
+        );
+
+        const exerciseLogId = newLog.id;
+
+        setExercises((current) =>
+            current.map((item, index) =>
+                index === exerciseIndex
+                    ? { ...item, exerciseLogId }
+                    : item
+            )
+        );
+
+        return exerciseLogId;
+    }
+
     // Save a new set or update an existing set
     async function saveSet(exerciseIndex, setIndex) {
         const exercise = exercises[exerciseIndex];
@@ -228,25 +255,39 @@ function Workout({ session, user, onClose, onSessionUpdated }) {
             completed: set.completed
         };
 
-        // Validate optional values
+        // Validate optional values and create a specific error message
+        let validationMessage = "";
+
         if (
-            (setData.weight !== null &&
-                (!Number.isFinite(setData.weight) ||
-                    setData.weight < 0)) ||
-            (setData.reps !== null &&
-                (!Number.isInteger(setData.reps) ||
-                    setData.reps < 0)) ||
-            (setData.rir !== null &&
-                (!Number.isInteger(setData.rir) ||
-                    setData.rir < 0 ||
-                    setData.rir > 4))
+            setData.weight !== null &&
+            (!Number.isFinite(setData.weight) ||
+                setData.weight < 0)
         ) {
-            updateExerciseSet(exerciseIndex, setIndex, {
-                error: "Please check the weight, reps and RIR values."
-            });
+            validationMessage = "Weight cannot be negative.";
+        } else if (
+            setData.reps !== null &&
+            (!Number.isInteger(setData.reps) ||
+                setData.reps < 0)
+        ) {
+            validationMessage = "Reps must be a non-negative whole number.";
+        } else if (
+            setData.rir !== null &&
+            (!Number.isInteger(setData.rir) ||
+                setData.rir < 0 ||
+                setData.rir > 4)
+        ) {
+            validationMessage = "RIR must be between 0 and 4.";
+        }
+
+        if (validationMessage) {
+            setActionError(
+                `${exercise.exerciseName} – Set ${set.setNumber}: ${validationMessage}`
+            );
 
             return;
         }
+
+        setActionError("");
 
         updateExerciseSet(exerciseIndex, setIndex, {
             saving: true,
@@ -254,26 +295,7 @@ function Workout({ session, user, onClose, onSessionUpdated }) {
         });
 
         try {
-            let exerciseLogId = exercise.exerciseLogId;
-
-            // Create an exercise log only when the first set is saved
-            if (!exerciseLogId) {
-                const newLog = await createExerciseLog(
-                    session.id,
-                    exercise.exerciseId,
-                    user.token
-                );
-
-                exerciseLogId = newLog.id;
-
-                setExercises((current) =>
-                    current.map((item, index) =>
-                        index === exerciseIndex
-                            ? { ...item, exerciseLogId }
-                            : item
-                    )
-                );
-            }
+            const exerciseLogId = await ensureExerciseLog(exerciseIndex);
 
             let savedSet;
 
@@ -307,43 +329,78 @@ function Workout({ session, user, onClose, onSessionUpdated }) {
         }
     }
 
-    // Delete a set
+    // Delete a set immediately and preserve the remaining set count
     async function removeSet(exerciseIndex, setIndex) {
         const exercise = exercises[exerciseIndex];
         const set = exercise.sets[setIndex];
 
-        if (set.id) {
-            const confirmed = window.confirm(
-                "Are you sure you want to delete this set?"
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this set?"
+        );
+
+        if (!confirmed) return;
+
+        setActionError("");
+
+        try {
+            // Make sure the exercise is registered in the backend.
+            const exerciseLogId = await ensureExerciseLog(exerciseIndex);
+
+            // Delete the selected set if it has already been saved.
+            if (set.id) {
+                await deleteSetLog(set.id, user.token);
+            }
+
+            // Get all remaining sets.
+            const remainingSets = exercise.sets.filter(
+                (_, currentIndex) => currentIndex !== setIndex
             );
 
-            if (!confirmed) return;
+            // Save remaining unsaved sets as empty records.
+            // This preserves the user's chosen number of sets.
+            const updatedSets = await Promise.all(
+                remainingSets.map(async (remainingSet) => {
+                    if (remainingSet.id) {
+                        return remainingSet;
+                    }
 
-            try {
-                await deleteSetLog(set.id, user.token);
-            } catch (err) {
-                if (err.message !== "SESSION_EXPIRED") {
-                    setActionError(err.message);
-                }
+                    const savedSet = await createSetLog(
+                        exerciseLogId,
+                        {
+                            setNumber: remainingSet.setNumber,
+                            weight: null,
+                            reps: null,
+                            rir: null,
+                            completed: false
+                        },
+                        user.token
+                    );
 
-                return;
+                    return {
+                        ...remainingSet,
+                        id: savedSet.id,
+                        saving: false,
+                        error: ""
+                    };
+                })
+            );
+
+            setExercises((current) =>
+                current.map((item, index) =>
+                    index === exerciseIndex
+                        ? {
+                            ...item,
+                            exerciseLogId,
+                            sets: updatedSets
+                        }
+                        : item
+                )
+            );
+        } catch (err) {
+            if (err.message !== "SESSION_EXPIRED") {
+                setActionError(err.message);
             }
         }
-
-        // Preserve the original numbers of saved sets.
-        // This avoids mismatches with the database.
-        setExercises((current) =>
-            current.map((item, index) => {
-                if (index !== exerciseIndex) return item;
-
-                return {
-                    ...item,
-                    sets: item.sets.filter(
-                        (_, currentIndex) => currentIndex !== setIndex
-                    )
-                };
-            })
-        );
     }
 
     // Request an RIR-based weight recommendation
@@ -465,6 +522,7 @@ function Workout({ session, user, onClose, onSessionUpdated }) {
         );
     }
 
+    // Loading screen
     if (loading) {
         return (
             <div className={styles.overlay}>
@@ -475,6 +533,7 @@ function Workout({ session, user, onClose, onSessionUpdated }) {
         );
     }
 
+    // Initial loading error screen
     if (error) {
         return (
             <div className={styles.overlay}>
@@ -492,288 +551,21 @@ function Workout({ session, user, onClose, onSessionUpdated }) {
         );
     }
 
+    // Main workout interface
     return (
-        <div className={styles.overlay}>
-            <div className={styles.panel}>
-                <header className={styles.header}>
-                    <div>
-                        <p className={styles.eyebrow}>WORKOUT</p>
-                        <h2>Training session</h2>
-
-                        <p className={styles.subtitle}>
-                            Log as much or as little as you like.
-                        </p>
-                    </div>
-
-                    <button
-                        className={styles.closeButton}
-                        onClick={onClose}
-                        aria-label="Close workout"
-                    >
-                        ×
-                    </button>
-                </header>
-
-                {actionError && (
-                    <p className={styles.error} role="alert">
-                        {actionError}
-                    </p>
-                )}
-
-                {exercises.length === 0 ? (
-                    <p className={styles.emptyMessage}>
-                        This training program has no exercises yet.
-                    </p>
-                ) : (
-                    <div className={styles.exerciseList}>
-                        {exercises.map((exercise, exerciseIndex) => (
-                            <section
-                                className={styles.exerciseCard}
-                                key={exercise.id ?? exercise.exerciseId}
-                            >
-                                <button
-                                    className={styles.exerciseHeading}
-                                    onClick={() =>
-                                        toggleExercise(exerciseIndex)
-                                    }
-                                >
-                                    <span>
-                                        <strong>
-                                            {exercise.exerciseOrder}.
-                                            {" "}
-                                            {exercise.exerciseName}
-                                        </strong>
-
-                                        <small>
-                                            Planned: {exercise.plannedSets ?? "—"}
-                                            {" × "}
-                                            {exercise.plannedReps ?? "—"}
-                                            {" reps"}
-
-                                            {exercise.targetRir !== null &&
-                                                exercise.targetRir !== undefined &&
-                                                ` · Target RIR ${exercise.targetRir}`}
-                                        </small>
-                                    </span>
-
-                                    <span>
-                                        {exercise.expanded ? "−" : "+"}
-                                    </span>
-                                </button>
-
-                                {exercise.expanded && (
-                                    <div className={styles.exerciseContent}>
-                                        {exercise.restSeconds > 0 && (
-                                            <p className={styles.restInfo}>
-                                                Planned rest: {exercise.restSeconds}s
-                                            </p>
-                                        )}
-
-                                        <div className={styles.setHeader}>
-                                            <span>Set</span>
-                                            <span>Weight (kg)</span>
-                                            <span>Reps</span>
-                                            <span>Actual RIR</span>
-                                            <span>Done</span>
-                                            <span></span>
-                                        </div>
-
-                                        {exercise.sets.map((set, setIndex) => (
-                                            <div
-                                                className={styles.setRow}
-                                                key={
-                                                    set.id ??
-                                                    `${exercise.exerciseId}-${set.setNumber}`
-                                                }
-                                            >
-                                                <span className={styles.setNumber}>
-                                                    {set.setNumber}
-                                                </span>
-
-                                                <input
-                                                    type="number"
-                                                    min="0"
-                                                    step="0.5"
-                                                    placeholder="—"
-                                                    value={set.weight}
-                                                    onChange={(event) =>
-                                                        updateExerciseSet(
-                                                            exerciseIndex,
-                                                            setIndex,
-                                                            {
-                                                                weight: event.target.value
-                                                            }
-                                                        )
-                                                    }
-                                                    aria-label={`Set ${set.setNumber} weight`}
-                                                />
-
-                                                <input
-                                                    type="number"
-                                                    min="0"
-                                                    step="1"
-                                                    placeholder="—"
-                                                    value={set.reps}
-                                                    onChange={(event) =>
-                                                        updateExerciseSet(
-                                                            exerciseIndex,
-                                                            setIndex,
-                                                            {
-                                                                reps: event.target.value
-                                                            }
-                                                        )
-                                                    }
-                                                    aria-label={`Set ${set.setNumber} reps`}
-                                                />
-
-                                                <select
-                                                    value={set.rir}
-                                                    onChange={(event) =>
-                                                        updateExerciseSet(
-                                                            exerciseIndex,
-                                                            setIndex,
-                                                            {
-                                                                rir: event.target.value
-                                                            }
-                                                        )
-                                                    }
-                                                    aria-label={`Set ${set.setNumber} actual RIR`}
-                                                >
-                                                    <option value="">—</option>
-                                                    <option value="0">0</option>
-                                                    <option value="1">1</option>
-                                                    <option value="2">2</option>
-                                                    <option value="3">3</option>
-                                                    <option value="4">4+</option>
-                                                </select>
-
-                                                <input
-                                                    type="checkbox"
-                                                    checked={set.completed}
-                                                    onChange={(event) =>
-                                                        updateExerciseSet(
-                                                            exerciseIndex,
-                                                            setIndex,
-                                                            {
-                                                                completed: event.target.checked
-                                                            }
-                                                        )
-                                                    }
-                                                    aria-label={`Set ${set.setNumber} completed`}
-                                                />
-
-                                                <button
-                                                    className={styles.deleteSetButton}
-                                                    onClick={() =>
-                                                        removeSet(
-                                                            exerciseIndex,
-                                                            setIndex
-                                                        )
-                                                    }
-                                                    aria-label={`Delete set ${set.setNumber}`}
-                                                >
-                                                    ×
-                                                </button>
-
-                                                <div className={styles.setActions}>
-                                                    <button
-                                                        className={styles.saveSetButton}
-                                                        onClick={() =>
-                                                            saveSet(
-                                                                exerciseIndex,
-                                                                setIndex
-                                                            )
-                                                        }
-                                                        disabled={set.saving}
-                                                    >
-                                                        {set.saving
-                                                            ? "Saving..."
-                                                            : set.id
-                                                                ? "Update"
-                                                                : "Save set"}
-                                                    </button>
-
-                                                    {set.error && (
-                                                        <small className={styles.error}>
-                                                            {set.error}
-                                                        </small>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        ))}
-
-                                        <button
-                                            className={styles.addSetButton}
-                                            onClick={() =>
-                                                addSet(exerciseIndex)
-                                            }
-                                        >
-                                            + Add another set
-                                        </button>
-
-                                        <div className={styles.recommendationArea}>
-                                            <button
-                                                className={styles.recommendationButton}
-                                                onClick={() =>
-                                                    getRecommendation(exerciseIndex)
-                                                }
-                                                disabled={
-                                                    exercise.loadingRecommendation
-                                                }
-                                            >
-                                                {exercise.loadingRecommendation
-                                                    ? "Calculating..."
-                                                    : "Get weight recommendation"}
-                                            </button>
-
-                                            {exercise.recommendationError && (
-                                                <p className={styles.error}>
-                                                    {exercise.recommendationError}
-                                                </p>
-                                            )}
-
-                                            {exercise.recommendation && (
-                                                <div className={styles.recommendation}>
-                                                    <strong>
-                                                        Weight recommendation
-                                                    </strong>
-
-                                                    <p>
-                                                        {exercise.recommendation.recommendation}
-                                                    </p>
-
-                                                    {exercise.recommendation.recommendedWeight !== null &&
-                                                        exercise.recommendation.recommendedWeight !== undefined && (
-                                                            <p>
-                                                                Suggested weight:{" "}
-                                                                <strong>
-                                                                    {exercise.recommendation.recommendedWeight} kg
-                                                                </strong>
-                                                            </p>
-                                                        )}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                )}
-                            </section>
-                        ))}
-                    </div>
-                )}
-
-                <footer className={styles.footer}>
-                    <button
-                        className={styles.finishButton}
-                        onClick={finishWorkout}
-                        disabled={finishingSession}
-                    >
-                        {finishingSession
-                            ? "Finishing..."
-                            : "Finish workout"}
-                    </button>
-                </footer>
-            </div>
-        </div>
+        <WorkoutForm
+            exercises={exercises}
+            actionError={actionError}
+            finishingSession={finishingSession}
+            onClose={onClose}
+            onToggle={toggleExercise}
+            onUpdateSet={updateExerciseSet}
+            onSaveSet={saveSet}
+            onRemoveSet={removeSet}
+            onAddSet={addSet}
+            onGetRecommendation={getRecommendation}
+            onFinishWorkout={finishWorkout}
+        />
     );
 }
 
