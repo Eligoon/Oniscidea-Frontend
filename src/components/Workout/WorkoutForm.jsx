@@ -14,6 +14,8 @@ function WorkoutForm({
     onRemoveSet,
     onAddSet,
     onGetRecommendation,
+    onAcceptRecommendation,
+    onIgnoreRecommendation,
     onFinishWorkout
 }) {
     const errorRef = useRef(null);
@@ -77,6 +79,8 @@ function WorkoutForm({
                                 onRemoveSet={onRemoveSet}
                                 onAddSet={onAddSet}
                                 onGetRecommendation={onGetRecommendation}
+                                onAcceptRecommendation={onAcceptRecommendation}
+                                onIgnoreRecommendation={onIgnoreRecommendation}
                             />
                         ))}
                     </div>

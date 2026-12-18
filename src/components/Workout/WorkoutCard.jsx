@@ -8,7 +8,9 @@ function WorkoutCard({
     onSaveSet,
     onRemoveSet,
     onAddSet,
-    onGetRecommendation
+    onGetRecommendation,
+    onAcceptRecommendation,
+    onIgnoreRecommendation
 }) {
     return (
         <section className={styles.exerciseCard}>
@@ -26,6 +28,9 @@ function WorkoutCard({
                         {" × "}
                         {exercise.plannedReps ?? "—"}
                         {" reps"}
+
+                        {exercise.plannedWeight != null &&
+                            ` · ${exercise.plannedWeight} kg`}
 
                         {exercise.targetRir !== null &&
                             exercise.targetRir !== undefined &&
@@ -191,15 +196,37 @@ function WorkoutCard({
                                     {exercise.recommendation.recommendation}
                                 </p>
 
-                                {exercise.recommendation.recommendedWeight !== null &&
-                                    exercise.recommendation.recommendedWeight !== undefined && (
+                                {exercise.recommendation.recommendedWeight != null && (
+                                    <>
                                         <p>
                                             Suggested weight:{" "}
                                             <strong>
                                                 {exercise.recommendation.recommendedWeight} kg
                                             </strong>
                                         </p>
-                                    )}
+
+                                        <div className={styles.recommendationActions}>
+                                            <button
+                                                onClick={() =>
+                                                    onAcceptRecommendation(exerciseIndex)
+                                                }
+                                                disabled={exercise.acceptingRecommendation}
+                                            >
+                                                {exercise.acceptingRecommendation
+                                                    ? "Accepting..."
+                                                    : "Accept"}
+                                            </button>
+
+                                            <button
+                                                onClick={() =>
+                                                    onIgnoreRecommendation(exerciseIndex)
+                                                }
+                                            >
+                                                Ignore
+                                            </button>
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         )}
                     </div>

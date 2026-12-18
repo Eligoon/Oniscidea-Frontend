@@ -33,12 +33,14 @@ function TrainingProgramDetails({ user }) {
     const [selectedExerciseId, setSelectedExerciseId] = useState("");
     const [plannedSets, setPlannedSets] = useState(3);
     const [plannedReps, setPlannedReps] = useState(12);
+    const [plannedWeight, setPlannedWeight] = useState("");
     const [targetRir, setTargetRir] = useState("");
     const [restSeconds, setRestSeconds] = useState(60);
 
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [newExerciseSets, setNewExerciseSets] = useState(3);
     const [newExerciseReps, setNewExerciseReps] = useState(12);
+    const [newExerciseWeight, setNewExerciseWeight] = useState("");
     const [newExerciseTargetRir, setNewExerciseTargetRir] = useState("");
     const [newExerciseRest, setNewExerciseRest] = useState(60);
     const [formKey, setFormKey] = useState(0);
@@ -117,6 +119,11 @@ function TrainingProgramDetails({ user }) {
             return;
         }
 
+        if (plannedWeight !== "" && Number(plannedWeight) < 1) {
+            setFormError("Planned weight must be at least 1 kg.");
+            return;
+        }
+
         try {
             setSaving(true);
             setFormError("");
@@ -126,6 +133,8 @@ function TrainingProgramDetails({ user }) {
                 exerciseOrder: exercises.length + 1,
                 plannedSets: Number(plannedSets),
                 plannedReps: Number(plannedReps),
+                plannedWeight:
+                    plannedWeight === "" ? null : Number(plannedWeight),
                 targetRir: targetRir === "" ? null : Number(targetRir),
                 restSeconds: Number(restSeconds)
             };
@@ -141,6 +150,7 @@ function TrainingProgramDetails({ user }) {
             setSelectedExerciseId("");
             setPlannedSets(3);
             setPlannedReps(12);
+            setPlannedWeight("");
             setTargetRir("");
             setRestSeconds(60);
 
@@ -155,6 +165,11 @@ function TrainingProgramDetails({ user }) {
 
     // Create a new exercise and add it to the training program
     async function handleCreateExercise(exercise) {
+        if (newExerciseWeight !== "" && Number(newExerciseWeight) < 1) {
+            setFormError("Planned weight must be at least 1 kg.");
+            return;
+        }
+
         try {
             setSaving(true);
             setFormError("");
@@ -164,6 +179,8 @@ function TrainingProgramDetails({ user }) {
                 exerciseOrder: exercises.length + 1,
                 plannedSets: Number(newExerciseSets),
                 plannedReps: Number(newExerciseReps),
+                plannedWeight:
+                    newExerciseWeight === "" ? null : Number(newExerciseWeight),
                 targetRir:
                     newExerciseTargetRir === ""
                         ? null
@@ -184,6 +201,7 @@ function TrainingProgramDetails({ user }) {
 
             setNewExerciseSets(3);
             setNewExerciseReps(12);
+            setNewExerciseWeight("");
             setNewExerciseTargetRir("");
             setNewExerciseRest(60);
 
@@ -229,6 +247,7 @@ function TrainingProgramDetails({ user }) {
 
         setNewExerciseSets(3);
         setNewExerciseReps(12);
+        setNewExerciseWeight("");
         setNewExerciseTargetRir("");
         setNewExerciseRest(60);
     }
@@ -302,6 +321,13 @@ function TrainingProgramDetails({ user }) {
                                 <p>
                                     {exercise.plannedSets ?? "-"} sets ×{" "}
                                     {exercise.plannedReps ?? "-"} reps
+                                </p>
+
+                                <p>
+                                    Planned weight:{" "}
+                                    {exercise.plannedWeight != null
+                                        ? `${exercise.plannedWeight} kg`
+                                        : "Not set"}
                                 </p>
 
                                 <p>
@@ -425,6 +451,24 @@ function TrainingProgramDetails({ user }) {
                         </div>
 
                         <div className={styles.field}>
+                            <label htmlFor="plannedWeight">
+                                Planned weight (kg, optional)
+                            </label>
+
+                            <input
+                                id="plannedWeight"
+                                type="number"
+                                min="1"
+                                step="0.5"
+                                placeholder="e.g. 50"
+                                value={plannedWeight}
+                                onChange={(event) =>
+                                    setPlannedWeight(event.target.value)
+                                }
+                            />
+                        </div>
+
+                        <div className={styles.field}>
                             <label htmlFor="targetRir">
                                 Target RIR (optional)
                             </label>
@@ -522,6 +566,24 @@ function TrainingProgramDetails({ user }) {
                                         setNewExerciseReps(event.target.value)
                                     }
                                     required
+                                />
+                            </div>
+
+                            <div className={styles.field}>
+                                <label htmlFor="newExerciseWeight">
+                                    Planned weight (kg, optional)
+                                </label>
+
+                                <input
+                                    id="newExerciseWeight"
+                                    type="number"
+                                    min="1"
+                                    step="0.5"
+                                    placeholder="e.g. 50"
+                                    value={newExerciseWeight}
+                                    onChange={(event) =>
+                                        setNewExerciseWeight(event.target.value)
+                                    }
                                 />
                             </div>
 

@@ -47,3 +47,24 @@ export function removeExerciseFromTrainingProgram(
         token
     );
 }
+
+export function updatePlannedWeight(
+    trainingProgramId,
+    exerciseId,
+    plannedWeight,
+    token
+) {
+    return apiRequest(
+        `/training-programs/${trainingProgramId}/exercises/${exerciseId}/planned-weight`,
+        {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                plannedWeight: plannedWeight
+            })
+        },
+        token
+    );
+}

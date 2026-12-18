@@ -1,17 +1,23 @@
 import { useEffect, useState } from "react";
 
-import { getTrainingProgramExercises } from "../../api/trainingProgramExerciseApi.js";
+import {
+    getTrainingProgramExercises,
+    updatePlannedWeight
+} from "../../api/trainingProgramExerciseApi.js";
+
 import {
     createExerciseLog,
     getExerciseLogsForSession,
     getRirRecommendation
 } from "../../api/exerciseLogApi.js";
+
 import {
     createSetLog,
     getSetLogsForExercise,
     updateSetLog,
     deleteSetLog
 } from "../../api/setLogApi.js";
+
 import { updateTrainingSession } from "../../api/trainingSessionApi.js";
 
 import WorkoutForm from "./WorkoutForm.jsx";
@@ -148,6 +154,7 @@ function Workout({ session, user, onClose, onSessionUpdated }) {
                             recommendation: null,
                             recommendationError: "",
                             loadingRecommendation: false,
+                            acceptingRecommendation: false,
                             expanded: true
                         };
                     });
@@ -471,6 +478,102 @@ function Workout({ session, user, onClose, onSessionUpdated }) {
         }
     }
 
+    // Accept a recommendation and save it as the program's planned weight
+    async function acceptRecommendation(exerciseIndex) {
+        const exercise = exercises[exerciseIndex];
+
+        const recommendedWeight =
+            exercise.recommendation?.recommendedWeight;
+
+        if (
+            exercise.id == null ||
+            exercise.exerciseId == null ||
+            recommendedWeight == null
+        ) {
+            setExercises((current) =>
+                current.map((item, index) =>
+                    index === exerciseIndex
+                        ? {
+                            ...item,
+                            recommendationError:
+                                "Unable to accept this recommendation. Exercise information is missing."
+                        }
+                        : item
+                )
+            );
+
+            return;
+        }
+
+        setActionError("");
+
+        setExercises((current) =>
+            current.map((item, index) =>
+                index === exerciseIndex
+                    ? {
+                        ...item,
+                        acceptingRecommendation: true,
+                        recommendationError: ""
+                    }
+                    : item
+            )
+        );
+
+        try {
+            const updatedExercise = await updatePlannedWeight(
+                session.trainingProgramId,
+                exercise.exerciseId,
+                recommendedWeight,
+                user.token
+            );
+
+            setExercises((current) =>
+                current.map((item, index) =>
+                    index === exerciseIndex
+                        ? {
+                            ...item,
+                            plannedWeight: updatedExercise.plannedWeight,
+                            recommendation: null,
+                            recommendationError: "",
+                            acceptingRecommendation: false
+                        }
+                        : item
+                )
+            );
+        } catch (err) {
+            setExercises((current) =>
+                current.map((item, index) =>
+                    index === exerciseIndex
+                        ? {
+                            ...item,
+                            acceptingRecommendation: false,
+                            recommendationError:
+                                err.message === "SESSION_EXPIRED"
+                                    ? ""
+                                    : err.message
+                        }
+                        : item
+                )
+            );
+        }
+    }
+
+    // Ignore a recommendation without changing the training program
+    function ignoreRecommendation(exerciseIndex) {
+        setExercises((current) =>
+            current.map((item, index) =>
+                index === exerciseIndex
+                    ? {
+                        ...item,
+                        recommendation: null,
+                        recommendationError: "",
+                        acceptingRecommendation: false
+                    }
+                    : item
+            )
+        );
+    }
+
     // Finish the entire training session
     async function finishWorkout() {
         const confirmed = window.confirm(
@@ -564,6 +667,8 @@ function Workout({ session, user, onClose, onSessionUpdated }) {
             onRemoveSet={removeSet}
             onAddSet={addSet}
             onGetRecommendation={getRecommendation}
+            onAcceptRecommendation={acceptRecommendation}
+            onIgnoreRecommendation={ignoreRecommendation}
             onFinishWorkout={finishWorkout}
         />
     );
