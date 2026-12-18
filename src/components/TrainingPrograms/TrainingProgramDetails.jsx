@@ -33,11 +33,13 @@ function TrainingProgramDetails({ user }) {
     const [selectedExerciseId, setSelectedExerciseId] = useState("");
     const [plannedSets, setPlannedSets] = useState(3);
     const [plannedReps, setPlannedReps] = useState(12);
+    const [targetRir, setTargetRir] = useState("");
     const [restSeconds, setRestSeconds] = useState(60);
 
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [newExerciseSets, setNewExerciseSets] = useState(3);
     const [newExerciseReps, setNewExerciseReps] = useState(12);
+    const [newExerciseTargetRir, setNewExerciseTargetRir] = useState("");
     const [newExerciseRest, setNewExerciseRest] = useState(60);
     const [formKey, setFormKey] = useState(0);
 
@@ -124,6 +126,7 @@ function TrainingProgramDetails({ user }) {
                 exerciseOrder: exercises.length + 1,
                 plannedSets: Number(plannedSets),
                 plannedReps: Number(plannedReps),
+                targetRir: targetRir === "" ? null : Number(targetRir),
                 restSeconds: Number(restSeconds)
             };
 
@@ -138,6 +141,7 @@ function TrainingProgramDetails({ user }) {
             setSelectedExerciseId("");
             setPlannedSets(3);
             setPlannedReps(12);
+            setTargetRir("");
             setRestSeconds(60);
 
             // Scroll to the updated exercise overview
@@ -160,6 +164,10 @@ function TrainingProgramDetails({ user }) {
                 exerciseOrder: exercises.length + 1,
                 plannedSets: Number(newExerciseSets),
                 plannedReps: Number(newExerciseReps),
+                targetRir:
+                    newExerciseTargetRir === ""
+                        ? null
+                        : Number(newExerciseTargetRir),
                 restSeconds: Number(newExerciseRest)
             };
 
@@ -176,6 +184,7 @@ function TrainingProgramDetails({ user }) {
 
             setNewExerciseSets(3);
             setNewExerciseReps(12);
+            setNewExerciseTargetRir("");
             setNewExerciseRest(60);
 
             // Scroll to the updated exercise overview
@@ -217,6 +226,11 @@ function TrainingProgramDetails({ user }) {
         setShowCreateForm(false);
         setFormError("");
         setFormKey((currentKey) => currentKey + 1);
+
+        setNewExerciseSets(3);
+        setNewExerciseReps(12);
+        setNewExerciseTargetRir("");
+        setNewExerciseRest(60);
     }
 
     if (loading) {
@@ -288,6 +302,15 @@ function TrainingProgramDetails({ user }) {
                                 <p>
                                     {exercise.plannedSets ?? "-"} sets ×{" "}
                                     {exercise.plannedReps ?? "-"} reps
+                                </p>
+
+                                <p>
+                                    Target RIR:{" "}
+                                    {exercise.targetRir == null
+                                        ? "Not set"
+                                        : exercise.targetRir === 4
+                                            ? "4+"
+                                            : exercise.targetRir}
                                 </p>
 
                                 <p>
@@ -402,6 +425,27 @@ function TrainingProgramDetails({ user }) {
                         </div>
 
                         <div className={styles.field}>
+                            <label htmlFor="targetRir">
+                                Target RIR (optional)
+                            </label>
+
+                            <select
+                                id="targetRir"
+                                value={targetRir}
+                                onChange={(event) =>
+                                    setTargetRir(event.target.value)
+                                }
+                            >
+                                <option value="">No target RIR</option>
+                                <option value="0">0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4+</option>
+                            </select>
+                        </div>
+
+                        <div className={styles.field}>
                             <label htmlFor="restSeconds">
                                 Rest time (seconds)
                             </label>
@@ -479,6 +523,27 @@ function TrainingProgramDetails({ user }) {
                                     }
                                     required
                                 />
+                            </div>
+
+                            <div className={styles.field}>
+                                <label htmlFor="newExerciseTargetRir">
+                                    Target RIR (optional)
+                                </label>
+
+                                <select
+                                    id="newExerciseTargetRir"
+                                    value={newExerciseTargetRir}
+                                    onChange={(event) =>
+                                        setNewExerciseTargetRir(event.target.value)
+                                    }
+                                >
+                                    <option value="">No target RIR</option>
+                                    <option value="0">0</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4+</option>
+                                </select>
                             </div>
 
                             <div className={styles.field}>

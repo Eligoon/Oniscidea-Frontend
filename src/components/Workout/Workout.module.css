@@ -1,0 +1,301 @@
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.78);
+}
+
+.panel {
+    width: 100%;
+    max-width: 1050px;
+    margin: 20px auto;
+    padding: 28px;
+    border: 1px solid var(--border-color, #333);
+    border-radius: 16px;
+    background: var(--card-background, #202020);
+    color: var(--text-color, #f5f5f5);
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.35);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.eyebrow {
+    margin: 0 0 6px;
+    color: #f0803b;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.header h2 {
+    margin: 0;
+    font-size: 1.8rem;
+}
+
+.subtitle {
+    margin: 8px 0 0;
+    color: var(--muted-text, #aaa);
+}
+
+.closeButton {
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 8px;
+    background: var(--input-background, #303030);
+    color: var(--text-color, white);
+    font-size: 1.6rem;
+    cursor: pointer;
+}
+
+.exerciseList {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.exerciseCard {
+    overflow: hidden;
+    border: 1px solid var(--border-color, #3b3b3b);
+    border-radius: 12px;
+    background: var(--secondary-background, #252525);
+}
+
+.exerciseHeading {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    border: none;
+    background: transparent;
+    color: var(--text-color, white);
+    text-align: left;
+    cursor: pointer;
+}
+
+.exerciseHeading strong {
+    display: block;
+    font-size: 1.05rem;
+}
+
+.exerciseHeading small {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted-text, #aaa);
+}
+
+.exerciseContent {
+    padding: 0 18px 20px;
+}
+
+.restInfo {
+    margin: 0 0 14px;
+    color: var(--muted-text, #aaa);
+    font-size: 0.9rem;
+}
+
+.setHeader,
+.setRow {
+    display: grid;
+    grid-template-columns: 45px minmax(75px, 1fr) minmax(65px, 0.8fr) minmax(75px, 0.9fr) 45px 32px;
+    align-items: center;
+    gap: 10px;
+}
+
+.setHeader {
+    padding: 10px 6px;
+    color: var(--muted-text, #aaa);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.setRow {
+    padding: 10px 6px;
+    border-top: 1px solid var(--border-color, #3b3b3b);
+}
+
+.setNumber {
+    font-weight: 700;
+    text-align: center;
+}
+
+.setRow input:not([type="checkbox"]),
+.setRow select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 9px 7px;
+    border: 1px solid var(--input-border, #555);
+    border-radius: 7px;
+    background: var(--input-background, #303030);
+    color: var(--text-color, white);
+    font: inherit;
+}
+
+.setRow input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    justify-self: center;
+    accent-color: #f0803b;
+    cursor: pointer;
+}
+
+.deleteSetButton {
+    border: none;
+    background: transparent;
+    color: #e56b6b;
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.setActions {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 5px;
+}
+
+.saveSetButton,
+.addSetButton,
+.recommendationButton {
+    padding: 9px 13px;
+    border: none;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.saveSetButton {
+    background: #355d80;
+    color: white;
+}
+
+.addSetButton {
+    margin-top: 16px;
+    background: rgba(240, 128, 59, 0.14);
+    color: #f39a63;
+}
+
+.recommendationArea {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color, #3b3b3b);
+}
+
+.recommendationButton {
+    background: #4b3b69;
+    color: white;
+}
+
+.recommendation {
+    margin-top: 14px;
+    padding: 14px;
+    border: 1px solid #66518a;
+    border-radius: 9px;
+    background: rgba(102, 81, 138, 0.13);
+}
+
+.recommendation p {
+    margin: 8px 0 0;
+}
+
+.footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color, #3b3b3b);
+}
+
+.finishButton {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #f0803b;
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.finishButton:disabled,
+.saveSetButton:disabled,
+.recommendationButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.error {
+    color: #ef7777;
+    font-size: 0.85rem;
+}
+
+.emptyMessage {
+    padding: 30px 10px;
+    color: var(--muted-text, #aaa);
+    text-align: center;
+}
+
+@media (max-width: 650px) {
+    .overlay {
+        padding: 8px;
+    }
+
+    .panel {
+        margin: 8px auto;
+        padding: 16px 12px;
+        border-radius: 12px;
+    }
+
+    .header h2 {
+        font-size: 1.45rem;
+    }
+
+    .exerciseHeading {
+        padding: 14px 12px;
+    }
+
+    .exerciseContent {
+        padding: 0 10px 16px;
+    }
+
+    .setHeader,
+    .setRow {
+        grid-template-columns: 28px minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.9fr) 28px 24px;
+        gap: 5px;
+    }
+
+    .setHeader {
+        font-size: 0.65rem;
+    }
+
+    .setRow input:not([type="checkbox"]),
+    .setRow select {
+        padding: 8px 3px;
+        font-size: 0.85rem;
+    }
+
+    .setActions {
+        grid-column: 2 / -1;
+    }
+
+    .finishButton {
+        width: 100%;
+    }
+}

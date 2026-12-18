@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 
 import TrainingSessionList from "./TrainingSessionList.jsx";
 import TrainingSessionForm from "./TrainingSessionForm.jsx";
+import Workout from "../Workout/Workout.jsx";
 
 import {
     createCalendar,
@@ -93,6 +94,9 @@ function Calendar({
     const [programError, setProgramError] = useState("");
 
     const [editingSession, setEditingSession] = useState(null);
+
+    // Currently selected workout session
+    const [activeWorkout, setActiveWorkout] = useState(null);
 
     const [selectedCalendarId, setSelectedCalendarId] = useState(null);
 
@@ -391,6 +395,17 @@ function Calendar({
         setSelectedDate(toDateString(newMonth));
     }
 
+    // Update the calendar when a workout is finished
+    function handleSessionUpdated(updatedSession) {
+        setTrainingSessions((previousSessions) =>
+            previousSessions.map((item) =>
+                item.id === updatedSession.id
+                    ? updatedSession
+                    : item
+            )
+        );
+    }
+
     return (
         <div className="calendar-page">
             <header className="calendar-header">
@@ -570,7 +585,6 @@ function Calendar({
                     </button>
                 </div>
 
-                
                 <div className="calendar-weekdays">
                     {[
                         { full: "Monday", short: "Mon" },
@@ -587,7 +601,6 @@ function Calendar({
                         </div>
                     ))}
                 </div>
-
 
                 <div className="calendar-grid">
                     {calendarDays.map((day, index) => {
@@ -696,6 +709,7 @@ function Calendar({
                             onEdit={handleEditSession}
                             onDelete={handleDeleteSession}
                             onToggleComplete={handleToggleComplete}
+                            onStartWorkout={(session) => setActiveWorkout(session)}
                             user={user}
                         />
                     )
@@ -738,6 +752,15 @@ function Calendar({
                         onCancelEdit={handleCancelEdit}
                     />
                 </section>
+            )}
+
+            {activeWorkout && (
+                <Workout
+                    session={activeWorkout}
+                    user={user}
+                    onClose={() => setActiveWorkout(null)}
+                    onSessionUpdated={handleSessionUpdated}
+                />
             )}
         </div>
     );

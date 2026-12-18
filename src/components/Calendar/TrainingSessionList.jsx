@@ -26,6 +26,7 @@ function TrainingSessionList({
     onEdit,
     onDelete,
     onToggleComplete,
+    onStartWorkout,
     user
 }) {
     const [programBodyParts, setProgramBodyParts] = useState({});
@@ -179,6 +180,14 @@ function TrainingSessionList({
                             </p>
 
                             <div className={styles.trainingSessionActions}>
+                                <button
+                                    type="button"
+                                    className={styles.startWorkoutButton}
+                                    onClick={() => onStartWorkout(session)}
+                                >
+                                    Start workout
+                                </button>
+
                                 <button
                                     type="button"
                                     className={styles.completeButton}
