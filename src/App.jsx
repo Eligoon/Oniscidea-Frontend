@@ -272,6 +272,62 @@ function App() {
         }
     }, [user]);
 
+    // Fetch training sessions when the user logs in or is restored
+    useEffect(() => {
+        if (!user) {
+            return;
+        }
+
+        let cancelled = false;
+
+        async function fetchInitialTrainingSessions() {
+            await Promise.resolve();
+
+            if (cancelled) {
+                return;
+            }
+
+            const today = new Date();
+
+            const startDate = new Date(
+                today.getFullYear(),
+                today.getMonth(),
+                1
+            );
+
+            const lastDayOfTargetMonth = new Date(
+                today.getFullYear(),
+                today.getMonth() + 3,
+                0
+            ).getDate();
+
+            const endDate = new Date(
+                today.getFullYear(),
+                today.getMonth() + 2,
+                Math.min(today.getDate(), lastDayOfTargetMonth)
+            );
+
+            function formatDate(date) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, "0");
+                const day = String(date.getDate()).padStart(2, "0");
+
+                return `${year}-${month}-${day}`;
+            }
+
+            fetchTrainingSessionsForRange(
+                formatDate(startDate),
+                formatDate(endDate)
+            );
+        }
+
+        fetchInitialTrainingSessions();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [user, fetchTrainingSessionsForRange]);
+
     // Fetch calendars when the user logs in or is restored
     useEffect(() => {
         let cancelled = false;
@@ -358,7 +414,13 @@ function App() {
 
                         <Route
                             path="/home"
-                            element={<Home />}
+                            element={
+                                <Home
+                                    activeProfile={activeProfile}
+                                    calendars={calendars}
+                                    trainingSessions={trainingSessions}
+                                />
+                            }
                         />
 
                         <Route
