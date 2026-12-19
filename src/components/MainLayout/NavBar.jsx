@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 import logo from "../../assets/Oniscidea logo.svg";
 import "./NavBar.css";
 
-function Navbar({ onLogout, theme, onThemeChange }) {
+function Navbar({ onLogout, theme, onThemeChange, username }) {
     return (
         <nav className="navbar">
             <div className="navbar-brand">
@@ -13,6 +13,10 @@ function Navbar({ onLogout, theme, onThemeChange }) {
                 />
 
                 <h2 className="navbar-title">Oniscidea</h2>
+            </div>
+
+            <div className="navbar-user">
+                {username}
             </div>
 
             <ul className="navbar-links">
@@ -29,7 +33,7 @@ function Navbar({ onLogout, theme, onThemeChange }) {
                 </li>
                 
                 <li>
-                <NavLink to="/exercises">Exercises</NavLink>
+                    <NavLink to="/exercises">Exercises</NavLink>
                 </li>
 
                 <li>

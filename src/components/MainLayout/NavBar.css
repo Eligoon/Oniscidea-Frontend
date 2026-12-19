@@ -27,6 +27,14 @@
     margin-bottom: 0;
 }
 
+/* Logged-in username */
+.navbar-user {
+    color: var(--text-primary);
+    font-weight: 600;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+}
+
 /* Navigation links */
 .navbar-links {
     display: flex;
