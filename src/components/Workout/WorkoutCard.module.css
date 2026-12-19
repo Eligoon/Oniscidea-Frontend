@@ -1,9 +1,9 @@
 
 .exerciseCard {
     overflow: hidden;
-    border: 1px solid var(--border-color, #3b3b3b);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
-    background: var(--secondary-background, #252525);
+    background: var(--bg-secondary);
 }
 
 .exerciseHeading {
@@ -15,7 +15,7 @@
     padding: 18px;
     border: none;
     background: transparent;
-    color: var(--text-color, white);
+    color: var(--text-primary);
     text-align: left;
     cursor: pointer;
 }
@@ -28,7 +28,7 @@
 .exerciseHeading small {
     display: block;
     margin-top: 6px;
-    color: var(--muted-text, #aaa);
+    color: var(--text-secondary);
 }
 
 .exerciseContent {
@@ -37,7 +37,7 @@
 
 .restInfo {
     margin: 0 0 14px;
-    color: var(--muted-text, #aaa);
+    color: var(--text-secondary);
     font-size: 0.9rem;
 }
 
@@ -51,14 +51,14 @@
 
 .setHeader {
     padding: 10px 6px;
-    color: var(--muted-text, #aaa);
+    color: var(--text-secondary);
     font-size: 0.78rem;
     font-weight: 700;
 }
 
 .setRow {
     padding: 10px 6px;
-    border-top: 1px solid var(--border-color, #3b3b3b);
+    border-top: 1px solid var(--border-color);
 }
 
 .setNumber {
@@ -72,10 +72,10 @@
     width: 100%;
     min-width: 0;
     padding: 9px 7px;
-    border: 1px solid var(--input-border, #555);
+    border: 1px solid var(--border-color);
     border-radius: 7px;
-    background: var(--input-background, #303030);
-    color: var(--text-color, white);
+    background: var(--bg-primary);
+    color: var(--text-primary);
     font: inherit;
 }
 
@@ -128,7 +128,7 @@
 .recommendationArea {
     margin-top: 20px;
     padding-top: 16px;
-    border-top: 1px solid var(--border-color, #3b3b3b);
+    border-top: 1px solid var(--border-color);
 }
 
 .recommendationButton {

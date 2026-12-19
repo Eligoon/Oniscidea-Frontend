@@ -41,7 +41,8 @@
     margin-top: auto;
 }
 
-.actions button {
+.actions button,
+.detailsButton {
     flex: 1;
     min-height: 44px;
     padding: 0.65rem 1rem;
@@ -50,6 +51,21 @@
     cursor: pointer;
     font: inherit;
     font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.detailsButton {
+    background: var(--accent-purple);
+    color: white;
+    transition: opacity 0.2s ease;
+}
+
+.detailsButton:hover {
+    opacity: 0.85;
 }
 
 .editButton {
@@ -72,7 +88,8 @@
         padding: 1rem;
     }
 
-    .actions button {
+    .actions button,
+    .detailsButton {
         min-height: 46px;
     }
 }

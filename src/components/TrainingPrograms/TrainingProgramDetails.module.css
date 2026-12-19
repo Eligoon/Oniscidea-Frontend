@@ -61,10 +61,32 @@
 .bodyPart {
     display: inline-block;
     padding: 4px 10px;
+    border: 1px solid var(--body-part-color);
     border-radius: 6px;
-    color: #ffffff;
+    background: color-mix(
+        in srgb,
+        var(--body-part-color) 40%,
+        transparent
+    );
+    color: var(--text-primary);
     font-size: 0.85rem;
     font-weight: 600;
+}
+
+/* Improve visibility of white and dark body-part labels */
+.bodyPart[data-body-part-color="#FFFFFF" i],
+.bodyPart[data-body-part-color="rgb(255, 255, 255)"] {
+    border-color: #777777;
+}
+
+.bodyPart[data-body-part-color="#263746" i],
+.bodyPart[data-body-part-color="rgb(38, 55, 70)"] {
+    border-color: #AEBCCA;
+}
+
+.bodyPart[data-body-part-color="#001B5E" i],
+.bodyPart[data-body-part-color="rgb(0, 27, 94)"] {
+    border-color: #2d4d70;
 }
 
 .form {

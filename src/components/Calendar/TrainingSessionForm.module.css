@@ -124,3 +124,21 @@
         width: fit-content;
     }
 }
+
+/* Repeat weekly checkbox */
+.calendarFormField .repeatWeeklyLabel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.calendarFormField .repeatWeeklyCheckbox {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    margin: 0;
+    accent-color: var(--accent-purple);
+    flex-shrink: 0;
+    cursor: pointer;
+}

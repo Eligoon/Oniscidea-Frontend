@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
     BrowserRouter,
     Routes,
@@ -19,7 +19,10 @@ import TrainingProgramDetails from "./components/TrainingPrograms/TrainingProgra
 import Exercises from "./components/Exercises/Exercises.jsx";
 
 import { getProfiles } from "./api/profileApi.js";
-import { getTrainingSessions } from "./api/trainingSessionApi.js";
+import {
+    getTrainingSessions,
+    getTrainingSessionsForRange
+} from "./api/trainingSessionApi.js";
 import { getCalendars } from "./api/calendarApi.js";
 import { setUnauthorizedHandler } from "./api/apiRequest.js";
 
@@ -81,6 +84,7 @@ function App() {
     const [trainingSessions, setTrainingSessions] = useState([]);
     const [loadingSessions, setLoadingSessions] = useState(false);
     const [sessionError, setSessionError] = useState("");
+    const sessionRequestId = useRef(0);
 
     const [calendars, setCalendars] = useState([]);
     const [loadingCalendars, setLoadingCalendars] = useState(false);
@@ -228,40 +232,44 @@ function App() {
         };
     }, [user]);
 
-    // Fetch training sessions when the user logs in or is restored
-    useEffect(() => {
-        let cancelled = false;
+    const fetchTrainingSessionsForRange = useCallback(async (from, to) => {
+        if (!user) {
+            return;
+        }
 
-        async function fetchSessions() {
-            try {
-                setLoadingSessions(true);
-                setSessionError("");
+        const requestId = ++sessionRequestId.current;
 
-                const fetchedSessions = await getTrainingSessions(user.token);
+        try {
+            setLoadingSessions(true);
+            setSessionError("");
 
-                if (!cancelled) {
-                    setTrainingSessions(fetchedSessions);
-                }
+            await getTrainingSessionsForRange(
+                from,
+                to,
+                user.token
+            );
 
-            } catch (error) {
-                if (!cancelled && error.message !== "SESSION_EXPIRED") {
-                    setSessionError(error.message);
-                }
+            const fetchedSessions = await getTrainingSessions(
+                user.token
+            );
 
-            } finally {
-                if (!cancelled) {
-                    setLoadingSessions(false);
-                }
+            if (requestId === sessionRequestId.current) {
+                setTrainingSessions(fetchedSessions);
+            }
+
+        } catch (error) {
+            if (
+                requestId === sessionRequestId.current &&
+                error.message !== "SESSION_EXPIRED"
+            ) {
+                setSessionError(error.message);
+            }
+
+        } finally {
+            if (requestId === sessionRequestId.current) {
+                setLoadingSessions(false);
             }
         }
-
-        if (user) {
-            fetchSessions();
-        }
-
-        return () => {
-            cancelled = true;
-        };
     }, [user]);
 
     // Fetch calendars when the user logs in or is restored
@@ -372,6 +380,7 @@ function App() {
                                 <Calendar
                                     trainingSessions={trainingSessions}
                                     setTrainingSessions={setTrainingSessions}
+                                    fetchTrainingSessionsForRange={fetchTrainingSessionsForRange}
                                     calendars={calendars}
                                     setCalendars={setCalendars}
                                     activeProfile={activeProfile}

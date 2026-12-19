@@ -40,6 +40,42 @@ function toDateString(date) {
     return `${year}-${month}-${day}`;
 }
 
+function getTrainingSessionRange(displayedMonth) {
+    const today = new Date();
+
+    const isCurrentOrPastMonth =
+        displayedMonth.getFullYear() < today.getFullYear() ||
+        (
+            displayedMonth.getFullYear() === today.getFullYear() &&
+            displayedMonth.getMonth() <= today.getMonth()
+        );
+
+    const startDate = isCurrentOrPastMonth
+        ? new Date(
+            displayedMonth.getFullYear(),
+            displayedMonth.getMonth(),
+            1
+        )
+        : today;
+
+    const lastDayOfTargetMonth = new Date(
+        today.getFullYear(),
+        today.getMonth() + 3,
+        0
+    ).getDate();
+
+    const endDate = new Date(
+        today.getFullYear(),
+        today.getMonth() + 2,
+        Math.min(today.getDate(), lastDayOfTargetMonth)
+    );
+
+    return {
+        from: toDateString(startDate),
+        to: toDateString(endDate)
+    };
+}
+
 // Create the days shown in the monthly calendar
 function getCalendarDays(year, month) {
     const firstDay = new Date(year, month, 1);
@@ -72,6 +108,7 @@ function getCalendarDays(year, month) {
 function Calendar({
     trainingSessions,
     setTrainingSessions,
+    fetchTrainingSessionsForRange,
     calendars,
     setCalendars,
     activeProfile,
@@ -109,6 +146,13 @@ function Calendar({
     const [selectedDate, setSelectedDate] = useState(() =>
         toDateString(new Date())
     );
+
+    // Fetch training sessions from today through the following two months
+    useEffect(() => {
+        const { from, to } = getTrainingSessionRange(displayedMonth);
+
+        fetchTrainingSessionsForRange(from, to);
+    }, [fetchTrainingSessionsForRange, displayedMonth]);
 
     // Fetch training programs for the active profile
     useEffect(() => {
@@ -294,6 +338,13 @@ function Calendar({
     function handleCancelEdit() {
         setEditingSession(null);
         setShowSessionForm(false);
+    }
+
+    // Refresh training sessions from today through the following two months
+    function handleRefreshTrainingSessions() {
+        const { from, to } = getTrainingSessionRange(displayedMonth);
+
+        fetchTrainingSessionsForRange(from, to);
     }
 
     // Open the form to create a new training session
@@ -710,6 +761,7 @@ function Calendar({
                             onDelete={handleDeleteSession}
                             onToggleComplete={handleToggleComplete}
                             onStartWorkout={(session) => setActiveWorkout(session)}
+                            onSessionsUpdated={handleRefreshTrainingSessions}
                             user={user}
                         />
                     )
@@ -750,6 +802,7 @@ function Calendar({
                         initialCalendarId={selectedCalendar?.id}
                         initialDate={selectedDate}
                         onCancelEdit={handleCancelEdit}
+                        onSessionsUpdated={handleRefreshTrainingSessions}
                     />
                 </section>
             )}

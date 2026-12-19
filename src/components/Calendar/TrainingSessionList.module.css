@@ -44,10 +44,34 @@
 .trainingSessionBodyPart {
     display: inline-block;
     padding: 5px 10px;
+    border: 1px solid var(--body-part-color);
     border-radius: 20px;
-    color: #242026;
+    background-color: color-mix(
+        in srgb,
+        var(--body-part-color) 40%,
+        transparent
+    );
+    color: var(--text-primary);
     font-size: 0.8rem;
     font-weight: 600;
+}
+
+/* Improve visibility of white and dark body-part labels */
+.trainingSessionBodyPart[style*="255, 255, 255"],
+.trainingSessionBodyPart[style*="#FFFFFF"],
+.trainingSessionBodyPart[style*="#ffffff"] {
+    border-color: #777777;
+}
+
+.trainingSessionBodyPart[style*="38, 55, 70"],
+.trainingSessionBodyPart[style*="#263746"] {
+    border-color: #AEBCCA;
+}
+
+.trainingSessionBodyPart[style*="0, 27, 94"],
+.trainingSessionBodyPart[style*="#001B5E"],
+.trainingSessionBodyPart[style*="#001b5e"] {
+    border-color: #2d4d70;
 }
 
 /* Body-part loading errors */

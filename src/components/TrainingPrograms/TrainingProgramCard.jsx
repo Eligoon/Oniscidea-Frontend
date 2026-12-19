@@ -20,6 +20,13 @@ function TrainingProgramCard({ program, loading, onEdit, onDelete }) {
             </div>
 
             <div className={styles.actions}>
+                <Link
+                    className={styles.detailsButton}
+                    to={`/training-programs/${program.id}`}
+                >
+                    View details
+                </Link>
+
                 <button
                     type="button"
                     className={styles.editButton}

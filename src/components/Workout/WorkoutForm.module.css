@@ -16,10 +16,10 @@
     max-width: 1050px;
     margin: 20px auto;
     padding: 28px;
-    border: 1px solid var(--border-color, #333);
+    border: 1px solid var(--border-color);
     border-radius: 16px;
-    background: var(--card-background, #202020);
-    color: var(--text-color, #f5f5f5);
+    background: var(--bg-card);
+    color: var(--text-primary);
     box-shadow: 0 15px 50px rgba(0, 0, 0, 0.35);
 }
 
@@ -46,7 +46,7 @@
 
 .subtitle {
     margin: 8px 0 0;
-    color: var(--muted-text, #aaa);
+    color: var(--text-secondary);
 }
 
 .closeButton {
@@ -54,8 +54,8 @@
     height: 38px;
     border: none;
     border-radius: 8px;
-    background: var(--input-background, #303030);
-    color: var(--text-color, white);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
     font-size: 1.6rem;
     cursor: pointer;
 }
@@ -71,7 +71,7 @@
     justify-content: flex-end;
     margin-top: 24px;
     padding-top: 20px;
-    border-top: 1px solid var(--border-color, #3b3b3b);
+    border-top: 1px solid var(--border-color);
 }
 
 .finishButton {
@@ -99,7 +99,7 @@
 
 .emptyMessage {
     padding: 30px 10px;
-    color: var(--muted-text, #aaa);
+    color: var(--text-secondary);
     text-align: center;
 }
 

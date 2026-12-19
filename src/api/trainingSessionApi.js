@@ -11,6 +11,17 @@ export function getTrainingSessions(token) {
     );
 }
 
+// Get training sessions within a date range
+export function getTrainingSessionsForRange(from, to, token) {
+    return apiRequest(
+        `/training-sessions/range?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+        {
+            method: "GET"
+        },
+        token
+    );
+}
+
 // Create a training session
 export function createTrainingSession(sessionData, token) {
     return apiRequest(
@@ -36,6 +47,17 @@ export function updateTrainingSession(id, sessionData, token) {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify(sessionData)
+        },
+        token
+    );
+}
+
+// Stop a recurring training session series
+export function stopTrainingSessionSeries(seriesId, removeFutureUncompleted, token) {
+    return apiRequest(
+        `/training-session-series/${seriesId}/stop?removeFutureUncompleted=${removeFutureUncompleted}`,
+        {
+            method: "POST"
         },
         token
     );

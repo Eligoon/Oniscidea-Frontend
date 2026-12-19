@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 
 import { getTrainingProgramExercises } from "../../api/trainingProgramExerciseApi.js";
+import { stopTrainingSessionSeries } from "../../api/trainingSessionApi.js";
 
 import styles from "./TrainingSessionList.module.css";
 
@@ -27,11 +28,14 @@ function TrainingSessionList({
     onDelete,
     onToggleComplete,
     onStartWorkout,
+    onSessionsUpdated,
     user
 }) {
     const [programBodyParts, setProgramBodyParts] = useState({});
     const [loadingBodyParts, setLoadingBodyParts] = useState(false);
     const [bodyPartError, setBodyPartError] = useState("");
+    const [stoppingSeriesId, setStoppingSeriesId] = useState(null);
+    const [seriesError, setSeriesError] = useState("");
 
     const calendarIds = calendars.map((calendar) => calendar.id);
 
@@ -123,6 +127,35 @@ function TrainingSessionList({
         };
     }, [trainingSessions, calendars, user]);
 
+    async function handleStopSeries(session, removeFutureUncompleted) {
+        const message = removeFutureUncompleted
+            ? "Stop this recurring series and remove all future incomplete sessions? Completed sessions and their workout logs will be kept."
+            : "Stop this recurring series? All existing sessions will be kept.";
+
+        const confirmed = window.confirm(message);
+
+        if (!confirmed) {
+            return;
+        }
+
+        setStoppingSeriesId(session.seriesId);
+        setSeriesError("");
+
+        try {
+            await stopTrainingSessionSeries(
+                session.seriesId,
+                removeFutureUncompleted,
+                user.token
+            );
+
+            onSessionsUpdated();
+        } catch (error) {
+            setSeriesError(error.message);
+        } finally {
+            setStoppingSeriesId(null);
+        }
+    }
+
     return (
         <div className={styles.trainingSessionList}>
             <h2>Your training sessions</h2>
@@ -152,7 +185,7 @@ function TrainingSessionList({
                                             key={bodyPart.id}
                                             className={styles.trainingSessionBodyPart}
                                             style={{
-                                                backgroundColor: bodyPart.color
+                                                "--body-part-color": bodyPart.color
                                             }}
                                         >
                                             {bodyPart.name}
@@ -213,7 +246,43 @@ function TrainingSessionList({
                                 >
                                     Delete session
                                 </button>
+
+                                {session.seriesId != null && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            className={styles.deleteButton}
+                                            onClick={() =>
+                                                handleStopSeries(session, false)
+                                            }
+                                            disabled={stoppingSeriesId === session.seriesId}
+                                        >
+                                            {stoppingSeriesId === session.seriesId
+                                                ? "Stopping..."
+                                                : "Stop series"}
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className={styles.deleteButton}
+                                            onClick={() =>
+                                                handleStopSeries(session, true)
+                                            }
+                                            disabled={stoppingSeriesId === session.seriesId}
+                                        >
+                                            {stoppingSeriesId === session.seriesId
+                                                ? "Stopping..."
+                                                : "Stop and remove future incomplete"}
+                                        </button>
+                                    </>
+                                )}
                             </div>
+
+                            {seriesError && (
+                                <p className={styles.bodyPartError} role="alert">
+                                    Could not stop recurring series: {seriesError}
+                                </p>
+                            )}
                         </article>
                     );
                 })

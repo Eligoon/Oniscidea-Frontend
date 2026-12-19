@@ -37,7 +37,8 @@ function TrainingSessionForm({
     editingSession,
     initialCalendarId,
     initialDate,
-    onCancelEdit
+    onCancelEdit,
+    onSessionsUpdated
 }) {
     const [calendarId, setCalendarId] = useState(
         () => editingSession
@@ -69,6 +70,12 @@ function TrainingSessionForm({
         () => editingSession ? editingSession.notes || "" : ""
     );
 
+    const [repeatWeekly, setRepeatWeekly] = useState(false);
+    const [recurrenceEndDate, setRecurrenceEndDate] = useState("");
+    const [editScope, setEditScope] = useState("THIS");
+
+    const isRecurringSession = editingSession?.seriesId != null;
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
@@ -89,6 +96,11 @@ function TrainingSessionForm({
             return;
         }
 
+        if (repeatWeekly && recurrenceEndDate && recurrenceEndDate < date) {
+            setError("Recurrence end date cannot be before the first training date.");
+            return;
+        }
+
         const sessionData = {
             calendarId: Number(calendarId),
             trainingProgramId: Number(trainingProgramId),
@@ -98,6 +110,17 @@ function TrainingSessionForm({
             completed: editingSession ? editingSession.completed : false,
             notes: notes.trim()
         };
+
+        if (editingSession && isRecurringSession) {
+            sessionData.editScope = editScope;
+        }
+
+        if (!editingSession) {
+            sessionData.repeatWeekly = repeatWeekly;
+            sessionData.recurrenceEndDate = repeatWeekly
+                ? recurrenceEndDate || null
+                : null;
+        }
 
         setLoading(true);
 
@@ -117,6 +140,7 @@ function TrainingSessionForm({
                     )
                 );
 
+                onSessionsUpdated();
                 setSuccess("Training session updated successfully!");
                 onCancelEdit();
             } else {
@@ -130,10 +154,14 @@ function TrainingSessionForm({
                     newSession
                 ]);
 
+                onSessionsUpdated();
+
                 setTrainingProgramId("");
                 setStartTime("");
                 setEndTime("");
                 setNotes("");
+                setRepeatWeekly(false);
+                setRecurrenceEndDate("");
 
                 setSuccess("Training session created successfully!");
             }
@@ -240,6 +268,68 @@ function TrainingSessionForm({
                         placeholder="Describe your training session"
                     />
                 </div>
+
+                {!editingSession && (
+                    <>
+                        <div className={styles.calendarFormField}>
+                            <label className={styles.repeatWeeklyLabel}>
+                                <input
+                                    className={styles.repeatWeeklyCheckbox}
+                                    type="checkbox"
+                                    checked={repeatWeekly}
+                                    onChange={(event) =>
+                                        setRepeatWeekly(event.target.checked)
+                                    }
+                                />
+                                Repeat weekly
+                            </label>
+                        </div>
+
+                        {repeatWeekly && (
+                            <div className={styles.calendarFormField}>
+                                <label htmlFor="recurrenceEndDate">
+                                    Repeat until (optional)
+                                </label>
+
+                                <input
+                                    id="recurrenceEndDate"
+                                    type="date"
+                                    min={date}
+                                    value={recurrenceEndDate}
+                                    onChange={(event) =>
+                                        setRecurrenceEndDate(event.target.value)
+                                    }
+                                />
+
+                                <p className={styles.trainingFormInfo}>
+                                    Leave empty to repeat indefinitely.
+                                </p>
+                            </div>
+                        )}
+                    </>
+                )}
+
+                {editingSession && isRecurringSession && (
+                    <div className={styles.calendarFormField}>
+                        <label htmlFor="editScope">Edit recurring sessions</label>
+
+                        <select
+                            id="editScope"
+                            value={editScope}
+                            onChange={(event) =>
+                                setEditScope(event.target.value)
+                            }
+                        >
+                            <option value="THIS">This session only</option>
+
+                            {!editingSession.completed && (
+                                <option value="THIS_AND_FUTURE">
+                                    This and future sessions
+                                </option>
+                            )}
+                        </select>
+                    </div>
+                )}
 
                 {error && (
                     <p className={styles.trainingFormError} role="alert">

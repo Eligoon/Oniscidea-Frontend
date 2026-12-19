@@ -351,8 +351,9 @@ function TrainingProgramDetails({ user }) {
                                             <span
                                                 className={styles.bodyPart}
                                                 key={bodyPart.id}
+                                                data-body-part-color={bodyPart.color}
                                                 style={{
-                                                    backgroundColor: bodyPart.color
+                                                    "--body-part-color": bodyPart.color
                                                 }}
                                             >
                                                 {bodyPart.name}
