@@ -608,165 +608,170 @@ function Calendar({
                 )}
             </section>
 
-            <section className="monthly-calendar-section">
-                <div className="calendar-month-navigation">
-                    <button
-                        type="button"
-                        className="calendar-month-button"
-                        onClick={handlePreviousMonth}
-                        aria-label="Previous month"
-                    >
-                        Previous
-                    </button>
-
-                    <h2>
-                        {displayedMonth.toLocaleDateString("en-GB", {
-                            month: "long",
-                            year: "numeric"
-                        })}
-                    </h2>
-
-                    <button
-                        type="button"
-                        className="calendar-month-button"
-                        onClick={handleNextMonth}
-                        aria-label="Next month"
-                    >
-                        Next
-                    </button>
-                </div>
-
-                <div className="calendar-weekdays">
-                    {[
-                        { full: "Monday", short: "Mon" },
-                        { full: "Tuesday", short: "Tue" },
-                        { full: "Wednesday", short: "Wed" },
-                        { full: "Thursday", short: "Thu" },
-                        { full: "Friday", short: "Fri" },
-                        { full: "Saturday", short: "Sat" },
-                        { full: "Sunday", short: "Sun" }
-                    ].map((weekday) => (
-                        <div key={weekday.full} className="calendar-weekday">
-                            <span className="weekday-full">{weekday.full}</span>
-                            <span className="weekday-short">{weekday.short}</span>
-                        </div>
-                    ))}
-                </div>
-
-                <div className="calendar-grid">
-                    {calendarDays.map((day, index) => {
-                        if (day === null) {
-                            return (
-                                <div
-                                    key={`empty-${index}`}
-                                    className="calendar-day calendar-day-empty"
-                                />
-                            );
-                        }
-
-                        const date = toDateString(
-                            new Date(
-                                displayedMonth.getFullYear(),
-                                displayedMonth.getMonth(),
-                                day
-                            )
-                        );
-
-                        const isSelected = date === selectedDate;
-                        const isToday = date === today;
-                        const hasSessions = sessionDates.includes(date);
-
-                        return (
+            {filteredCalendars.length > 0 && (
+                <>
+                    <section className="monthly-calendar-section">
+                        <div className="calendar-month-navigation">
                             <button
-                                key={date}
                                 type="button"
-                                className={`calendar-day
-                                    ${isSelected ? "selected" : ""}
-                                    ${isToday ? "today" : ""}
-                                    ${hasSessions ? "has-sessions" : ""}
-                                `}
-                                onClick={() => {
-                                    setSelectedDate(date);
-                                    setEditingSession(null);
-                                    setShowSessionForm(false);
-                                }}
+                                className="calendar-month-button"
+                                onClick={handlePreviousMonth}
+                                aria-label="Previous month"
                             >
-                                <span className="calendar-day-number">
-                                    {day}
-                                </span>
-
-                                {hasSessions && (
-                                    <span className="calendar-session-indicator">
-                                        Sessions
-                                    </span>
-                                )}
+                                Previous
                             </button>
-                        );
-                    })}
-                </div>
-            </section>
 
-            <section className="calendar-sessions-section">
-                <div className="calendar-sessions-heading">
-                    <div>
-                        <h2>
-                            Sessions for{" "}
-                            {new Date(`${selectedDate}T12:00:00`).toLocaleDateString(
-                                "en-GB",
-                                {
-                                    day: "numeric",
+                            <h2>
+                                {displayedMonth.toLocaleDateString("en-GB", {
                                     month: "long",
                                     year: "numeric"
-                                }
-                            )}
-                        </h2>
+                                })}
+                            </h2>
 
-                        {selectedCalendar && (
-                            <p>
-                                Calendar: <strong>{selectedCalendar.name}</strong>
+                            <button
+                                type="button"
+                                className="calendar-month-button"
+                                onClick={handleNextMonth}
+                                aria-label="Next month"
+                            >
+                                Next
+                            </button>
+                        </div>
+
+                        <div className="calendar-weekdays">
+                            {[
+                                { full: "Monday", short: "Mon" },
+                                { full: "Tuesday", short: "Tue" },
+                                { full: "Wednesday", short: "Wed" },
+                                { full: "Thursday", short: "Thu" },
+                                { full: "Friday", short: "Fri" },
+                                { full: "Saturday", short: "Sat" },
+                                { full: "Sunday", short: "Sun" }
+                            ].map((weekday) => (
+                                <div key={weekday.full} className="calendar-weekday">
+                                    <span className="weekday-full">{weekday.full}</span>
+                                    <span className="weekday-short">{weekday.short}</span>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="calendar-grid">
+                            {calendarDays.map((day, index) => {
+                                if (day === null) {
+                                    return (
+                                        <div
+                                            key={`empty-${index}`}
+                                            className="calendar-day calendar-day-empty"
+                                        />
+                                    );
+                                }
+
+                                const date = toDateString(
+                                    new Date(
+                                        displayedMonth.getFullYear(),
+                                        displayedMonth.getMonth(),
+                                        day
+                                    )
+                                );
+
+                                const isSelected = date === selectedDate;
+                                const isToday = date === today;
+                                const hasSessions = sessionDates.includes(date);
+
+                                return (
+                                    <button
+                                        key={date}
+                                        type="button"
+                                        className={`calendar-day
+                                            ${isSelected ? "selected" : ""}
+                                            ${isToday ? "today" : ""}
+                                            ${hasSessions ? "has-sessions" : ""}
+                                        `}
+                                        onClick={() => {
+                                            setSelectedDate(date);
+                                            setEditingSession(null);
+                                            setShowSessionForm(false);
+                                        }}
+                                    >
+                                        <span className="calendar-day-number">
+                                            {day}
+                                        </span>
+
+                                        {hasSessions && (
+                                            <span className="calendar-session-indicator">
+                                                Sessions
+                                            </span>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </section>
+
+                    <section className="calendar-sessions-section">
+                        <div className="calendar-sessions-heading">
+                            <div>
+                                <h2>
+                                    Sessions for{" "}
+                                    {new Date(`${selectedDate}T12:00:00`).toLocaleDateString(
+                                        "en-GB",
+                                        {
+                                            day: "numeric",
+                                            month: "long",
+                                            year: "numeric"
+                                        }
+                                    )}
+                                </h2>
+
+                                {selectedCalendar && (
+                                    <p>
+                                        Calendar: <strong>{selectedCalendar.name}</strong>
+                                    </p>
+                                )}
+                            </div>
+
+                            <button
+                                type="button"
+                                className="calendar-create-button"
+                                onClick={handleCreateSession}
+                                disabled={!selectedCalendar}
+                            >
+                                + Create session
+                            </button>
+                        </div>
+
+                        {loadingSessions && (
+                            <p>Loading training sessions...</p>
+                        )}
+
+                        {sessionError && (
+                            <p className="calendar-error">
+                                Error loading training sessions: {sessionError}
                             </p>
                         )}
-                    </div>
 
-                    <button
-                        type="button"
-                        className="calendar-create-button"
-                        onClick={handleCreateSession}
-                        disabled={!selectedCalendar}
-                    >
-                        + Create session
-                    </button>
-                </div>
+                        {!loadingSessions && !sessionError && (
+                            selectedDateSessions.length === 0 ? (
+                                <p className="calendar-empty-message">
+                                    No training sessions scheduled for this day.
+                                </p>
+                            ) : (
+                                <TrainingSessionList
+                                    trainingSessions={selectedDateSessions}
+                                    calendars={selectedCalendar ? [selectedCalendar] : []}
+                                    onEdit={handleEditSession}
+                                    onDelete={handleDeleteSession}
+                                    onToggleComplete={handleToggleComplete}
+                                    onStartWorkout={(session) => setActiveWorkout(session)}
+                                    onSessionsUpdated={handleRefreshTrainingSessions}
+                                    user={user}
+                                />
+                            )
+                        )}
+                    </section>
 
-                {loadingSessions && (
-                    <p>Loading training sessions...</p>
-                )}
-
-                {sessionError && (
-                    <p className="calendar-error">
-                        Error loading training sessions: {sessionError}
-                    </p>
-                )}
-
-                {!loadingSessions && !sessionError && (
-                    selectedDateSessions.length === 0 ? (
-                        <p className="calendar-empty-message">
-                            No training sessions scheduled for this day.
-                        </p>
-                    ) : (
-                        <TrainingSessionList
-                            trainingSessions={selectedDateSessions}
-                            calendars={selectedCalendar ? [selectedCalendar] : []}
-                            onEdit={handleEditSession}
-                            onDelete={handleDeleteSession}
-                            onToggleComplete={handleToggleComplete}
-                            onStartWorkout={(session) => setActiveWorkout(session)}
-                            onSessionsUpdated={handleRefreshTrainingSessions}
-                            user={user}
-                        />
-                    )
-                )}
-            </section>
+                </>
+            )}
 
             {showSessionForm && (
                 <section className="calendar-session-form-section">
